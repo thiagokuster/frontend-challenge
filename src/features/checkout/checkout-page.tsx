@@ -9,6 +9,7 @@ import { ApiError } from '@/shared/api/errors'
 import { queryKeys } from '@/shared/api/keys'
 import { connectWallet, createOrder, disconnectWallet, fetchConnection, fetchWallets, quoteCart } from '@/shared/api/resources'
 import { checkoutSchema, type Network, type Quote } from '@/shared/contracts/schemas'
+import { nftLook } from '@/shared/lib/artwork'
 import { formatEth } from '@/shared/lib/money'
 import { NETWORK_LABEL, NETWORKS } from '@/shared/lib/pricing'
 import { orderAttemptKey } from '@/shared/session/store'
@@ -175,7 +176,7 @@ export function CheckoutPage() {
               walletId: values.walletId,
               collectorName: values.collectorName,
               email: values.email,
-              ensName: values.ensName || null,
+              ensName: values.network === 'ethereum' ? values.ensName || null : null,
             })
             setReviewOpen(true)
           })}
@@ -187,9 +188,16 @@ export function CheckoutPage() {
           <Field id="email" label="E-mail" error={form.formState.errors.email?.message}>
             {(props) => <Input {...props} type="email" autoComplete="email" {...form.register('email')} />}
           </Field>
-          <Field id="ens" label="Nome ENS" hint="Opcional, sem o sufixo .eth" error={form.formState.errors.ensName?.message}>
-            {(props) => <Input {...props} {...form.register('ensName')} />}
-          </Field>
+          {network === 'ethereum' ? (
+            <Field id="ens" label="Nome ENS" hint="Só na Ethereum. O sufixo .eth é fixo." error={form.formState.errors.ensName?.message}>
+              {(props) => (
+                <div className="flex items-center gap-2">
+                  <Input className="min-w-0 flex-1" {...props} {...form.register('ensName')} />
+                  <span className="text-sm text-secondary">.eth</span>
+                </div>
+              )}
+            </Field>
+          ) : null}
           <Field id="wallet" label="Carteira" error={form.formState.errors.walletId?.message}>
             {(props) => (
               <select {...props} className="h-11 rounded-md border border-line bg-ink px-3" {...form.register('walletId')}>
@@ -275,12 +283,20 @@ function QuoteSummary({ quote }: { quote: Quote }) {
     <aside className="h-fit rounded-2xl bg-surface-card p-5" data-testid="quote-summary">
       <h2 className="text-lg font-bold">Cotação</h2>
       <ul className="mt-4 grid gap-3">
-        {quote.items.map((item) => (
-          <li key={item.id} className="flex justify-between gap-3 text-sm">
-            <span>{item.name} · {item.editionLabel} × {item.quantity}</span>
-            <span>{formatEth(item.lineTotal)}</span>
+        {quote.items.map((item) => {
+          const look = nftLook(item.nftId, item.image, item.editionId)
+          return (
+          <li key={item.id} className="grid grid-cols-[64px_1fr_auto] items-center gap-3 text-sm">
+            <img src={look.src} alt="" width={64} height={64} className="size-16 rounded-lg object-cover" style={{ filter: look.filter }} />
+            <span>
+              {item.name}
+              <span className="mt-1 block text-secondary">ID do token: {item.tokenId}</span>
+              <span className="block text-secondary">{item.editionLabel} × {item.quantity}</span>
+            </span>
+            <span className="font-bold">{formatEth(item.lineTotal)}</span>
           </li>
-        ))}
+          )
+        })}
       </ul>
       <dl className="mt-4 grid gap-2 text-sm">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatEth(quote.pricing.subtotal)}</dd></div>

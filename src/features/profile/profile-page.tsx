@@ -149,8 +149,13 @@ export function ProfilePage() {
         <Field id="bio" label="Bio" error={profile.formState.errors.bio?.message}>
           {(props) => <Textarea {...props} {...profile.register('bio')} />}
         </Field>
-        <Field id="profile-ens" label="Nome ENS" error={profile.formState.errors.ensName?.message}>
-          {(props) => <Input {...props} {...profile.register('ensName')} />}
+        <Field id="profile-ens" label="Nome ENS" hint="Só na Ethereum. O sufixo .eth é fixo." error={profile.formState.errors.ensName?.message}>
+          {(props) => (
+            <div className="flex items-center gap-2">
+              <Input className="min-w-0 flex-1" {...props} {...profile.register('ensName')} />
+              <span className="text-sm text-secondary">.eth</span>
+            </div>
+          )}
         </Field>
         <Button type="submit" disabled={save.isPending}>Salvar</Button>
       </form>

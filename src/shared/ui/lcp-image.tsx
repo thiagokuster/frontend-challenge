@@ -58,6 +58,7 @@ export function LcpSlot({
     return () => {
       observer.disconnect()
       window.removeEventListener('resize', place)
+      if (sameSource(node, src)) node.hidden = true
     }
   }, [alt, src])
 

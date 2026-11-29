@@ -91,6 +91,7 @@ export const cartItemSchema = z.object({
   image: z.string(),
   editionId: z.string(),
   editionLabel: z.string(),
+  tokenId: z.string(),
   quantity: z.number().int(),
   available: z.number().int(),
   unitPrice: z.string(),

@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { Heart, House, Search, ShoppingBag, UserRound } from 'lucide-react'
+import { Bell, Heart, House, Search, Shield, ShoppingBag, UserRound, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -10,6 +10,7 @@ import { Input } from '@/shared/ui/field'
 import { cn } from '@/shared/lib/cn'
 import { useSession } from '@/shared/session/use-session'
 import { useNavigate } from '@tanstack/react-router'
+import { MarketLink } from '@/shared/ui/market-link'
 
 function outOfScope(label: string) {
   toast.message(`${label} não faz parte desta demonstração.`, {
@@ -40,17 +41,25 @@ export function AppShell() {
           <Link to="/" className="text-sm font-bold tracking-[0.22em] text-text-primary">
             KURIO
           </Link>
-          <nav aria-label="Principal" className="mx-auto hidden items-center gap-8 lg:flex">
-            <Link to="/" activeOptions={{ exact: true }} className="text-sm text-text-secondary" activeProps={{ className: 'text-primary border-b-2 border-primary pb-1' }}>
+          <nav aria-label="Principal" className="mx-auto flex items-center gap-3 sm:gap-6 lg:gap-8">
+            <Link
+              to="/"
+              activeOptions={{ exact: true, includeHash: true }}
+              className="text-xs text-text-secondary sm:text-sm"
+              activeProps={{ className: 'text-primary border-b-2 border-primary pb-1' }}
+              onClick={() => {
+                if (window.location.pathname === '/') window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
               Início
             </Link>
-            <Link to="/" hash="catalog" className="text-sm text-text-secondary hover:text-foreground">
+            <MarketLink className="text-xs text-text-secondary hover:text-foreground sm:text-sm" activeClassName="text-primary border-b-2 border-primary pb-1">
               Mercado
-            </Link>
-            <button type="button" className="text-sm text-text-secondary hover:text-foreground" onClick={() => outOfScope('Criadores')}>
+            </MarketLink>
+            <button type="button" className="hidden text-sm text-text-secondary hover:text-foreground lg:inline" onClick={() => outOfScope('Criadores')}>
               Criadores
             </button>
-            <button type="button" className="text-sm text-text-secondary hover:text-foreground" onClick={() => outOfScope('Aprenda')}>
+            <button type="button" className="hidden text-sm text-text-secondary hover:text-foreground lg:inline" onClick={() => outOfScope('Aprenda')}>
               Aprenda
             </button>
           </nav>
@@ -89,7 +98,12 @@ export function AppShell() {
       <main id="conteudo" className="mx-auto w-full max-w-[1200px] px-4 pt-6 pb-28 sm:px-6 lg:pb-16">
         <Outlet />
       </main>
-      {hideFooter ? null : <SiteFooter />}
+      {hideFooter ? null : (
+        <>
+          <SiteHighlights />
+          <SiteFooter />
+        </>
+      )}
       <MobileTabBar pathname={pathname} signedIn={Boolean(session)} />
     </div>
   )
@@ -123,6 +137,87 @@ function SearchDialog() {
         </form>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function SiteHighlights() {
+  const items = [
+    {
+      icon: Shield,
+      title: 'Segurança da carteira',
+      text: 'Proteja sua carteira e colecione arte digital verificada com confiança.',
+    },
+    {
+      icon: Users,
+      title: 'Criadores em destaque',
+      text: 'Conheça artistas, estúdios e comunidades que moldam a cultura digital na rede.',
+    },
+    {
+      icon: Bell,
+      title: 'Alertas de lançamentos',
+      text: 'Receba calendários de cunhagem, novidades de listas de acesso e análises do mercado.',
+    },
+  ]
+  return (
+    <section className="border-t border-primary/25 bg-ink" aria-label="Destaques da plataforma">
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-4">
+        {items.map((item) => (
+          <article key={item.title} className="grid content-start gap-3">
+            <span className="grid size-14 place-items-center rounded-full bg-primary text-white" aria-hidden="true">
+              <item.icon className="size-6" strokeWidth={2.25} />
+            </span>
+            <h2 className="text-sm font-bold">{item.title}</h2>
+            <p className="text-sm leading-6 text-text-secondary">{item.text}</p>
+          </article>
+        ))}
+        <LaunchNotice />
+      </div>
+    </section>
+  )
+}
+
+function LaunchNotice() {
+  const [email, setEmail] = useState('')
+  const [done, setDone] = useState('')
+  const [error, setError] = useState('')
+  return (
+    <form
+      className="grid content-start gap-3"
+      onSubmit={(event) => {
+        event.preventDefault()
+        const value = email.trim()
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          setError('Informe um e-mail válido.')
+          setDone('')
+          return
+        }
+        setError('')
+        setDone(value)
+      }}
+    >
+      <h2 className="text-sm font-bold">Antecipe-se ao próximo lançamento</h2>
+      <p className="text-sm leading-6 text-text-secondary">Receba lançamentos selecionados, histórias de criadores e novidades do mercado.</p>
+      {done ? (
+        <p className="text-sm text-success" role="status">Inscrição registrada para {done}.</p>
+      ) : (
+        <div className="flex gap-2">
+          <label htmlFor="launch-email" className="sr-only">E-mail para lançamentos</label>
+          <input
+            id="launch-email"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="Digite seu e-mail..."
+            aria-invalid={error ? true : undefined}
+            className="h-11 min-w-0 flex-1 rounded-md border border-line bg-ink px-3 text-sm"
+          />
+          <button type="submit" className="h-11 rounded-md bg-primary px-4 text-sm font-bold text-ink">
+            Enviar
+          </button>
+        </div>
+      )}
+      {error ? <p className="text-sm text-danger" role="alert">{error}</p> : null}
+    </form>
   )
 }
 

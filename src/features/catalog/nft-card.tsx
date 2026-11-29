@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Heart } from 'lucide-react'
 import type { Nft } from '@/shared/contracts/schemas'
+import { nftLook } from '@/shared/lib/artwork'
 import { formatEth } from '@/shared/lib/money'
 import { cn } from '@/shared/lib/cn'
 
@@ -13,6 +14,7 @@ export function NftCard({
   favorited?: boolean
   onFavorite?: (nft: Nft) => void
 }) {
+  const look = nftLook(nft.id, nft.image)
   return (
     <article className="group">
       <div className="relative overflow-hidden rounded-xl bg-[#efe7dc]">
@@ -32,11 +34,12 @@ export function NftCard({
         ) : null}
         <Link to="/nfts/$nftId" params={{ nftId: nft.id }} className="block" aria-label={`Ver arte de ${nft.name}`}>
           <img
-            src={nft.image}
+            src={look.src}
             alt=""
             width={640}
             height={640}
             className="aspect-square w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            style={{ filter: look.filter }}
             loading="lazy"
           />
         </Link>

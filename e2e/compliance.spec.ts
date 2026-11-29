@@ -50,19 +50,17 @@ test('favorito com falha restaura o estado anterior', async ({ page }) => {
 test('carrinho altera quantidade, remove item e recusa cupom expirado', async ({ page }) => {
   await page.goto('/?reset=1')
   await page.goto('/nfts/nft_sage_nomad_009')
-  await page.getByRole('button', { name: '1/10' }).click()
+  await page.getByRole('button', { name: '1/10', exact: true }).click()
   await buy(page)
-  await page.getByRole('button', { name: 'Aumentar Sage Nomad #009' }).click()
   const row = page.getByRole('listitem').filter({ hasText: 'Sage Nomad #009' })
   const quantity = row.locator('[aria-live="polite"]')
-  await Promise.all([
-    page.waitForResponse((response) => response.url().includes('/cart/items/') && response.request().method() === 'PATCH' && response.ok()),
-    page.getByRole('button', { name: 'Aumentar Sage Nomad #009' }).click(),
-  ])
-  await expect(quantity).not.toHaveText('1')
-  const value = await quantity.innerText()
+  const patch = () => page.waitForResponse((response) => response.url().includes('/cart/items/') && response.request().method() === 'PATCH' && response.ok())
+  await Promise.all([patch(), page.getByRole('button', { name: 'Aumentar Sage Nomad #009' }).click()])
+  await expect(quantity).toHaveText('2')
+  await Promise.all([patch(), page.getByRole('button', { name: 'Aumentar Sage Nomad #009' }).click()])
+  await expect(quantity).toHaveText('3')
   await page.reload()
-  await expect(quantity).toHaveText(value)
+  await expect(quantity).toHaveText('3')
   await page.getByLabel('Cupom').fill('EXPIRADO20')
   await page.getByRole('button', { name: 'Aplicar' }).click()
   await expect(page.getByText('Este cupom expirou.')).toBeVisible()
@@ -156,7 +154,6 @@ test('tablet não cria overflow nas telas principais @tablet', async ({ page }) 
   for (const path of ['/?reset=1', '/nfts/nft_emerald_ape_042', '/cart', '/login']) {
     await page.goto(path)
     await expect(page.locator('main')).toBeVisible()
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1)
-    expect(overflow).toBe(false)
+    await expect.poll(async () => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true)
   }
 })

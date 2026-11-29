@@ -13,6 +13,7 @@ import { NETWORK_LABEL, type Network } from '@/shared/lib/pricing'
 import { ErrorState, EmptyState } from '@/shared/ui/feedback'
 import { cn } from '@/shared/lib/cn'
 import { LcpSlot } from '@/shared/ui/lcp-image'
+import { scrollCatalogIntoView } from '@/shared/ui/market-link'
 
 const SORT_LABEL = {
   recent: 'Listados recentemente',
@@ -34,7 +35,7 @@ export function HomePage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       if (draftQuery === search.q) return
-      void navigate({ search: catalogSearchToQuery({ ...search, q: draftQuery, page: 1 }), replace: true })
+      void navigate({ search: catalogSearchToQuery({ ...search, q: draftQuery, page: 1 }), replace: true, resetScroll: false })
     }, 300)
     return () => window.clearTimeout(timer)
   }, [draftQuery, navigate, search.q, search])
@@ -53,6 +54,9 @@ export function HomePage() {
   function update(partial: Partial<CatalogParams>, resetPage = true) {
     void navigate({
       search: catalogSearchToQuery({ ...search, ...partial, page: resetPage ? 1 : (partial.page ?? search.page) }),
+      resetScroll: false,
+    }).then(() => {
+      document.getElementById('catalog')?.scrollIntoView({ block: 'start' })
     })
   }
 
@@ -81,23 +85,31 @@ export function HomePage() {
 
   return (
     <div className="grid gap-10">
-      <section className="grid overflow-hidden rounded-[20px] bg-surface-card lg:grid-cols-[1.15fr_0.85fr]" aria-roledescription="carrossel" aria-label="Destaques">
-        <div className="p-6 sm:p-10 lg:p-12">
+      <section className="grid overflow-hidden rounded-[20px] bg-surface-card lg:min-h-[460px] lg:grid-cols-2" aria-roledescription="carrossel" aria-label="Destaques">
+        <div className="flex flex-col p-6 sm:p-10 lg:p-12">
           <p className="text-sm text-text-secondary">{current?.eyebrow}</p>
           <h1 className="mt-4 max-w-[14ch] text-[32px] leading-tight font-bold tracking-[0.04em] text-white md:text-[43px] md:leading-[1.15]">
             {current?.title}
           </h1>
           <p className="mt-4 max-w-xl text-sm leading-6 text-text-secondary md:text-base">{current?.text}</p>
           {current?.href ? (
-            <a href={`/nfts/${current.href}`} className="mt-8 inline-flex h-11 items-center rounded-md bg-primary px-6 font-bold text-ink">
+            <a href={`/nfts/${current.href}`} className="mt-8 inline-flex h-11 w-fit items-center rounded-md bg-primary px-6 font-bold text-ink">
               {current.action}
             </a>
           ) : (
-            <a href="#catalog" className="mt-8 inline-flex h-11 items-center rounded-md bg-primary px-6 font-bold text-ink">
+            <a
+              href="#catalog"
+              className="mt-8 inline-flex h-11 w-fit items-center rounded-md bg-primary px-6 font-bold text-ink"
+              onClick={(event) => {
+                event.preventDefault()
+                void navigate({ search: catalogSearchToQuery(search), hash: 'catalog', resetScroll: false })
+                scrollCatalogIntoView()
+              }}
+            >
               EXPLORAR
             </a>
           )}
-          <div className="mt-8 flex gap-2" role="tablist" aria-label="Slides do destaque">
+          <div className="mt-auto flex w-full justify-center gap-1 pt-10" role="tablist" aria-label="Slides do destaque">
             {slides.map((item, index) => (
               <button
                 key={item.eyebrow}
@@ -105,7 +117,7 @@ export function HomePage() {
                 role="tab"
                 aria-label={`Slide ${index + 1}`}
                 aria-selected={index === slide}
-                className="grid size-6 place-items-center"
+                className="grid size-8 place-items-center"
                 onClick={() => setSlide(index)}
               >
                 <span className={cn('size-2 rounded-full', index === slide ? 'bg-primary' : 'bg-line-soft')} />
@@ -118,11 +130,11 @@ export function HomePage() {
           alt={current?.alt ?? ''}
           width={720}
           height={720}
-          className="h-full max-h-[460px] w-full object-cover"
+          className="h-full min-h-[280px] w-full object-cover lg:min-h-[460px]"
         />
       </section>
 
-      <section id="catalog" className="grid gap-6 lg:grid-cols-[260px_1fr]">
+      <section id="catalog" className="grid scroll-mt-20 gap-6 lg:grid-cols-[260px_1fr]">
         <aside className="h-fit rounded-2xl bg-surface-card p-5" aria-label="Filtros">
           <h2 className="text-lg font-bold">Coleções</h2>
           <ul className="mt-4 grid gap-2">
@@ -355,9 +367,9 @@ function Journal() {
         <h2 id="journal-title" className="text-center text-2xl font-bold">Diário da Cunhagem</h2>
         <p className="mt-2 text-center text-sm text-text-secondary">Histórias, guias e insights para colecionadores.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {posts.map(([date, title]) => (
+          {posts.map(([date, title], index) => (
             <article key={title} className="rounded-2xl bg-surface-card p-4">
-              <img src="/images/nfts/violet-nomad.jpg" alt="" width={640} height={640} loading="lazy" decoding="async" fetchPriority="low" className="aspect-square w-full rounded-xl object-cover" />
+              <img src={['/images/nfts/emerald-ape.jpg', '/images/nfts/sage-nomad.jpg', '/images/nfts/violet-nomad.jpg', '/images/nfts/golden-beat.jpg'][index]} alt="" width={640} height={640} loading="lazy" decoding="async" fetchPriority="low" className="aspect-square w-full rounded-xl object-cover" />
               <p className="mt-3 text-xs text-secondary">{date}</p>
               <h3 className="mt-2 text-sm font-bold">{title}</h3>
               <button type="button" className="mt-3 text-xs font-bold text-primary" onClick={() => toast.message('Artigo fora do escopo da demonstração.')}>

@@ -3,9 +3,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ApiError } from '@/shared/api/errors'
 import { queryKeys } from '@/shared/api/keys'
-import { fetchNft } from '@/shared/api/resources'
+import { fetchNft, fetchNfts } from '@/shared/api/resources'
+import { NftCard } from '@/features/catalog/nft-card'
 import { useCartMutations } from '@/features/cart/use-cart'
 import { useFavoriteToggle } from '@/features/favorites/use-favorites'
+import { nftLook } from '@/shared/lib/artwork'
 import { formatEth } from '@/shared/lib/money'
 import { NETWORK_LABEL } from '@/shared/lib/pricing'
 import { Button } from '@/shared/ui/button'
@@ -13,6 +15,7 @@ import { ErrorState, Skeleton } from '@/shared/ui/feedback'
 import { cn } from '@/shared/lib/cn'
 import { toast } from 'sonner'
 import { LcpSlot } from '@/shared/ui/lcp-image'
+import { MarketLink } from '@/shared/ui/market-link'
 
 export function DetailPage() {
   const { nftId } = useParams({ from: '/nfts/$nftId' })
@@ -23,7 +26,6 @@ export function DetailPage() {
   const [editionId, setEditionId] = useState<string | null>(null)
   const [quantity, setQuantity] = useState(1)
   const [tab, setTab] = useState<'details' | 'reviews'>('details')
-  const [view, setView] = useState(0)
 
   if (query.isPending) {
     return (
@@ -34,7 +36,7 @@ export function DetailPage() {
             {nftId === 'nft_emerald_ape_042' ? (
               <LcpSlot
                 src="/images/nfts/emerald-ape.jpg"
-                alt="Emerald Ape #042, vista 1 de 4"
+                alt="Emerald Ape #042"
                 width={800}
                 height={800}
                 className="aspect-square w-full rounded-2xl object-cover"
@@ -67,6 +69,7 @@ export function DetailPage() {
 
   const nft = query.data
   const edition = nft.editions.find((item) => item.id === (editionId ?? nft.editions.find((entry) => entry.available > 0)?.id)) ?? nft.editions[0]
+  const look = nftLook(nft.id, nft.image, edition?.id)
   const soldOut = !edition || edition.available < 1
 
   return (
@@ -74,18 +77,29 @@ export function DetailPage() {
       <p className="text-sm text-secondary">
         <Link to="/" className="hover:text-foreground">Início</Link>
         <span> / </span>
-        <Link to="/" hash="catalog" className="hover:text-foreground">Mercado</Link>
+        <MarketLink className="hover:text-foreground">Mercado</MarketLink>
       </p>
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <LcpSlot src={nft.image} alt={`${nft.name}, vista ${view + 1} de 4`} width={800} height={800} className="aspect-square w-full rounded-2xl object-cover" />
-          <div className="mt-3 grid grid-cols-4 gap-3">
-            {[0, 1, 2, 3].map((index) => (
-              <button key={index} type="button" aria-label={`Vista ${index + 1}`} className={cn('overflow-hidden rounded-lg border', view === index ? 'border-primary' : 'border-transparent')} onClick={() => setView(index)}>
-                <img src={nft.image} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover" />
-              </button>
-            ))}
+        <div className="min-w-0">
+          <div className="overflow-hidden rounded-2xl" data-edition={edition?.label}>
+            {look.filter === 'none' ? (
+              <LcpSlot src={look.src} alt={nft.name} width={800} height={800} className="aspect-square w-full object-cover" />
+            ) : (
+              <img src={look.src} alt={nft.name} width={800} height={800} className="aspect-square w-full object-cover" style={{ filter: look.filter }} />
+            )}
           </div>
+          <div className="mt-3 grid grid-cols-3 gap-3">
+            {nft.editions.map((item) => {
+              const thumb = nftLook(nft.id, nft.image, item.id)
+              const selected = item.id === edition?.id
+              return (
+                <button key={item.id} type="button" aria-label={`Edição ${item.label}`} aria-pressed={selected} className={cn('overflow-hidden rounded-lg border', selected ? 'border-primary' : 'border-transparent')} onClick={() => { setEditionId(item.id); setQuantity(1) }}>
+                  <img src={thumb.src} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover" style={{ filter: thumb.filter }} />
+                </button>
+              )
+            })}
+          </div>
+          <p className="mt-2 text-xs text-secondary">A arte muda conforme a edição escolhida.</p>
         </div>
         <div>
           <h1 className="text-3xl font-bold">{nft.name}</h1>
@@ -125,12 +139,12 @@ export function DetailPage() {
           </fieldset>
           <div className="mt-5 flex items-center gap-3">
             <span className="text-sm" id="qty-label">Quantidade</span>
-            <div className="flex items-center rounded-md border border-line" role="group" aria-labelledby="qty-label">
-              <button type="button" className="size-10" aria-label="Diminuir quantidade" onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
+            <div className="flex items-center gap-1" role="group" aria-labelledby="qty-label">
+              <button type="button" className="grid size-10 place-items-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40" aria-label="Diminuir quantidade" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))}>−</button>
               <span className="w-8 text-center" aria-live="polite">{quantity}</span>
               <button
                 type="button"
-                className="size-10"
+                className="grid size-10 place-items-center rounded-full border border-line"
                 aria-label="Aumentar quantidade"
                 onClick={() => {
                   if (!edition || quantity >= edition.available) {
@@ -191,6 +205,33 @@ export function DetailPage() {
           </ul>
         )}
       </div>
+      <RelatedCollection collection={nft.collection} currentId={nft.id} />
     </article>
+  )
+}
+
+function RelatedCollection({ collection, currentId }: { collection: string; currentId: string }) {
+  const related = useQuery({
+    queryKey: ['related', collection, currentId],
+    queryFn: async ({ signal }) => {
+      const base = { q: '', categories: [], networks: [], priceMin: '', priceMax: '', sort: 'recent' as const, tab: 'all' as const, page: 1 }
+      const first = await fetchNfts(base, signal)
+      const pages = Math.max(1, Math.ceil(first.total / first.pageSize))
+      const rest = await Promise.all(
+        Array.from({ length: pages - 1 }, (_, index) => fetchNfts({ ...base, page: index + 2 }, signal)),
+      )
+      return [first, ...rest].flatMap((page) => page.items).filter((item) => item.collection === collection && item.id !== currentId).slice(0, 5)
+    },
+  })
+  if (!related.data?.length) return null
+  return (
+    <section className="grid gap-4" aria-labelledby="related-title">
+      <h2 id="related-title" className="text-xl font-bold">Mais desta coleção</h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {related.data.map((item) => (
+          <NftCard key={item.id} nft={item} />
+        ))}
+      </div>
+    </section>
   )
 }

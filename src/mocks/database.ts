@@ -230,6 +230,7 @@ function presentCart(db: Database, cart: CartRecord, network: Network | null): C
         image: nft.image,
         editionId: edition.id,
         editionLabel: edition.label,
+        tokenId: nft.tokenId,
         quantity: item.quantity,
         available: edition.available,
         unitPrice: nft.price,

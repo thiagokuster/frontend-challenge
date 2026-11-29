@@ -18,12 +18,33 @@ async function buy(page: Page) {
   await expect(page.getByRole('heading', { name: 'Carrinho', exact: true })).toBeVisible()
 }
 
+test('mercado leva ao catálogo mesmo quando a âncora já está na URL', async ({ page }) => {
+  const catalogTop = () => page.locator('#catalog').evaluate((el) => el.getBoundingClientRect().top)
+  await reset(page)
+  const mercado = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Mercado' })
+  await mercado.click()
+  await expect(page).toHaveURL(/#catalog/)
+  await expect.poll(catalogTop).toBeLessThan(120)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect.poll(catalogTop).toBeGreaterThan(400)
+  await mercado.click()
+  await expect.poll(catalogTop).toBeLessThan(120)
+
+  await page.goto('/nfts/nft_emerald_ape_042')
+  await expect(page.getByRole('heading', { name: 'Emerald Ape #042' })).toBeVisible()
+  await mercado.click()
+  await expect(page).toHaveURL(/#catalog/)
+  await expect.poll(catalogTop).toBeLessThan(120)
+})
+
 test('busca, filtro, ordenação, paginação e histórico', async ({ page }) => {
   await reset(page)
   await page.getByLabel('Ordenar por').selectOption('price-asc')
   await expect(page).toHaveURL(/sort=price-asc/)
   await page.getByRole('button', { name: 'Página 2' }).click()
   await expect(page).toHaveURL(/page=2/)
+  await expect.poll(() => page.locator('#catalog').evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(140)
+  await expect(page.getByRole('heading', { name: /SEJA DONO DO FUTURO/i })).not.toBeInViewport()
   await page.goBack()
   await expect(page).not.toHaveURL(/page=2/)
   await page.getByLabel('Buscar no catálogo').fill('emerald')
@@ -38,6 +59,9 @@ test('detalhe direto e NFT inexistente', async ({ page }) => {
   await page.goto('/?reset=1')
   await page.goto('/nfts/nft_emerald_ape_042')
   await expect(page.getByRole('heading', { name: 'Emerald Ape #042' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Diminuir quantidade' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Edição 1/10' }).click()
+  await expect(page.locator('[data-edition="1/10"]')).toBeVisible()
   await page.goto('/nfts/nao-existe')
   await expect(page.getByRole('heading', { name: 'NFT não encontrado' })).toBeVisible()
 })
