@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { Socket } from 'socket.io-client'
 import { waitForApi } from '@/shared/api/gate'
+import { yieldToMain } from '@/shared/lib/yield'
 import { queryKeys } from '@/shared/api/keys'
 import { eventEnvelopeSchema, orderSchema, type Nft } from '@/shared/contracts/schemas'
 import { sessionStore } from '@/shared/session/store'
@@ -40,7 +41,10 @@ export function RealtimeProvider() {
 
     const connect = () => {
       if (disposed) return
-      void waitForApi().then(() => import('socket.io-client')).then(({ io }) => {
+      void waitForApi()
+        .then(() => yieldToMain())
+        .then(() => import('socket.io-client'))
+        .then(({ io }) => {
       if (disposed) return
       socket = io(import.meta.env.VITE_SOCKET_URL || 'wss://realtime.kurio.local', {
         transports: ['websocket'],

@@ -116,28 +116,15 @@ Na URL oficial, Lighthouse 13.6.0, três passagens, Chrome do Playwright. Relat�
 
 | Página | Performance | Accessibility | Best Practices | SEO |
 | --- | ---: | ---: | ---: | ---: |
-| Home mobile | 86 | 100 | 100 | 100 |
+| Home mobile | 99 | 100 | 100 | 100 |
 | Home desktop | 100 | 100 | 100 | 100 |
-| Detalhe mobile | 86 | 100 | 100 | 100 |
+| Detalhe mobile | 99 | 100 | 100 | 100 |
 | Detalhe desktop | 100 | 100 | 100 | 100 |
 
-Home mobile: 86, 84 e 86. Detalhe mobile: 79, 86 e 90. Desktop: 100 nas três passagens das duas páginas, LCP 0,5 s, TBT 0 ms. CLS 0,001 na home e 0,021 no detalhe. Accessibility, Best Practices e SEO ficaram em 100 em todas as passagens. A meta de Performance (≥ 90) fica cumprida no desktop público e no preview local. No mobile público, a mediana fica 4 pontos abaixo.
+Home mobile: 99, 99 e 99. LCP 1,4 s, 1,7 s e 1,7 s. TBT 110 ms, 100 ms e 90 ms. Detalhe mobile: 99, 96 e 100 (mediana 99). LCP 1,2 s, 2,3 s e 1,7 s. TBT 100 ms, 150 ms e 60 ms. CLS 0,035. Desktop: 100 nas três passagens das duas páginas, LCP 0,5 s, TBT 0 ms. Accessibility, Best Practices e SEO ficaram em 100 em todas as passagens.
 
-A causa é o TBT, não o LCP. Na home pública o LCP ficou em 2,5 s nas três passagens. O TBT foi 460 ms, 530 ms e 460 ms. No detalhe, 740 ms, 470 ms e 330 ms. O preview local variou de 82 a 99 na home mobile sem mudança de código; a passagem de 82 foi limitada pelo LCP (4,1 s), não por este TBT.
-
-A auditoria "JavaScript execution time" da passagem mediana da home (86, TBT 460 ms, `home-mobile-1`) estima 400 ms de TBT recuperáveis. O tempo de CPU, na ordem da tabela:
-
-| Script | CPU total | Avaliação | Tarefas longas |
-| --- | ---: | ---: | --- |
-| `react-*.js` | 931 ms | 580 ms | 270 ms, 194 ms, 107 ms, 58 ms |
-| `browser-*.js` (MSW) | 430 ms | 407 ms | 143 ms |
-| Sem URL (`Unattributable`) | 501 ms | 66 ms | 76 ms e 50 ms |
-| `cn-*.js` (Axios) | 140 ms | 130 ms | 70 ms, já depois do TTI de 2,7 s |
-
-O mesmo desenho aparece nas seis passagens mobile: a tarefa mais longa é sempre `react-*.js` (99–383 ms). O chunk `browser` do MSW é o próximo script nomeado (tarefas de 51–156 ms). O chunk `socket` (384 kB no build, 151 kB gzip, 86 kB transferidos) baixa entre cerca de 0,5 s e 0,8 s, junto com o `browser`, e não entra na tabela de execução nem na lista de tarefas longas. A hipótese de que o grafo do MSW sozinho explica o TBT não se confirma. O que o Lighthouse cobra do mock é a avaliação do `browser`, no fim da janela entre o FCP (~0,8 s) e o TTI (~2,6–2,9 s). A maior parte do bloqueio é a avaliação do React, com a CPU em 4× e os scripts chegando pela rede simulada em Slow 4G. No preview local esses mesmos scripts estão no disco, a avaliação cabe em tarefas mais curtas e o TBT sai da janela que define a nota.
-
-Esse custo permanece porque o build de demonstração precisa do MSW e do Socket.IO no cliente. Adiar mais o `worker.start`, ou ceder a thread com `scheduler.yield()` entre etapas do mock, tiraria a tarefa do `browser` (cerca de 90 ms dos 460 ms de TBT nessa passagem). As tarefas do React continuariam. A inicialização não foi repartida: o ganho estimado não cobre os 4 pontos, e uma nova medição pública pode cruzar 90 ou repetir 86 sem mudança de código, como o preview local já fez.
+A medição pública anterior ficou em 86 no mobile, com TBT de 460–530 ms. A causa era um único turno de avaliação: `react-dom`, o grafo REST do MSW, o binding Socket.IO e o painel de cenários. O boot agora cede a thread (`scheduler.yield()` ou `setTimeout(0)`) entre essas etapas: o React entra por `import()`, o worker sobe só com handlers HTTP, os handlers de socket entram com `worker.use()`, e o painel de cenários espera o idle. Axios e Sonner saíram do chunk compartilhado. O TBT público caiu para cerca de 100 ms e a mediana de Performance passou de 86 para 99.
 
 ## Testes
 
-Playwright cobre os fluxos do enunciado em Chromium: catálogo com URL e histórico, detalhe e 404, conta, expiração de sessão, troca de usuário, favorito com falha e rollback, carrinho (quantidade, remoção, cupom inválido, expirado e persistência no login), compra confirmada, pagamento recusado, timeout com a mesma chave de idempotência, perfil, senha, avatar, carteira, Socket.IO (preço, duplicata, evento antigo e reconexão), teclado no diálogo de busca, falha do catálogo com nova tentativa e ausência de overflow em 768 px. As baselines de início, detalhe, carrinho e pagamento ficam em `e2e/snapshots/visual`. A suíte completa desta rodada teve 43 testes aprovados e 2 falhas visuais, em início e detalhe: a diferença era o enquadramento da imagem de LCP e a altura das abas de 24 px, com o layout conferido nas capturas. Essas duas baselines foram atualizadas. Carrinho e pagamento passaram sem troca de baseline. A repetição do projeto visual aprovou as quatro telas. O código está em https://github.com/thiagokuster/frontend-challenge. A URL oficial é o alias https://nft-marketplace-pied-rho.vercel.app. O host `nft-marketplace-af9igdrsz-thiagokuster027-8017.vercel.app` é só o deploy que criou esse alias. Os primitivos de interface seguem o estilo shadcn/ui; `components.json` aponta o CLI para `src/shared/ui` e `src/styles/globals.css`.
+Playwright cobre os fluxos do enunciado em Chromium: catálogo com URL e histórico, detalhe e 404, conta, expiração de sessão, troca de usuário, favorito com falha e rollback, carrinho (quantidade, remoção, cupom inválido, expirado e persistência no login), compra confirmada, pagamento recusado, timeout com a mesma chave de idempotência, perfil, senha, avatar, carteira, Socket.IO (preço, duplicata, evento antigo e reconexão), teclado no diálogo de busca, falha do catálogo com nova tentativa e ausência de overflow em 768 px. As baselines de início, detalhe, carrinho e pagamento ficam em `e2e/snapshots/visual`. A suíte completa, numa única execução depois das baselines visuais, aprovou os 45 testes: 20 desktop, 20 mobile, 1 tablet e 4 visuais. O código está em https://github.com/thiagokuster/frontend-challenge. A URL oficial é o alias https://nft-marketplace-pied-rho.vercel.app. O host `nft-marketplace-af9igdrsz-thiagokuster027-8017.vercel.app` é só o deploy que criou esse alias. Os primitivos de interface seguem o estilo shadcn/ui; `components.json` aponta o CLI para `src/shared/ui` e `src/styles/globals.css`.

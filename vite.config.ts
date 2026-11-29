@@ -22,6 +22,9 @@ export default defineConfig({
           if (id.includes('node_modules/socket.io-client') || id.includes('node_modules/engine.io-client')) {
             return 'realtime'
           }
+          if (id.includes('@mswjs/socket.io-binding')) return 'socket'
+          if (id.includes('node_modules/axios')) return 'axios'
+          if (id.includes('node_modules/sonner')) return 'sonner'
           if (id.includes('node_modules/@tanstack')) return 'data'
           if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
             return 'react'

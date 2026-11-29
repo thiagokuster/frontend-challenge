@@ -1,7 +1,5 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { App } from '@/app/app'
 import { setApiGate, setApiStarter } from '@/shared/api/gate'
+import { yieldToMain } from '@/shared/lib/yield'
 import '@/styles/globals.css'
 
 function applyControls() {
@@ -17,21 +15,25 @@ function applyControls() {
   if (scenario) localStorage.setItem('kurio.scenario', scenario)
 }
 
-function startMocks() {
-  if (import.meta.env.VITE_ENABLE_MOCKS === 'false') return Promise.resolve()
-  return import('@/mocks/browser')
-    .then(({ worker }) =>
-      worker.start({
-        onUnhandledRequest: 'bypass',
-        serviceWorker: { url: '/mockServiceWorker.js' },
-        quiet: true,
-      }),
-    )
-    .then(() => import('@/mocks/control'))
-    .then(({ installControl }) => installControl())
+async function startMocks() {
+  if (import.meta.env.VITE_ENABLE_MOCKS === 'false') return
+  await yieldToMain()
+  const { worker } = await import('@/mocks/browser')
+  await yieldToMain()
+  await worker.start({
+    onUnhandledRequest: 'bypass',
+    serviceWorker: { url: '/mockServiceWorker.js' },
+    quiet: true,
+  })
+  await yieldToMain()
+  const { socketHandlers } = await import('@/mocks/socket')
+  worker.use(...socketHandlers)
+  requestIdleCallback(() => {
+    void import('@/mocks/control').then(({ installControl }) => installControl())
+  }, { timeout: 2500 })
 }
 
-function boot() {
+async function boot() {
   applyControls()
   setApiGate(
     new Promise((resolve, reject) => {
@@ -40,6 +42,12 @@ function boot() {
       })
     }),
   )
+  await yieldToMain()
+  const { createRoot } = await import('react-dom/client')
+  await yieldToMain()
+  const { StrictMode } = await import('react')
+  await yieldToMain()
+  const { App } = await import('@/app/app')
   const root = document.getElementById('root')
   if (!root) return
   createRoot(root).render(
@@ -49,4 +57,4 @@ function boot() {
   )
 }
 
-boot()
+void boot()

@@ -103,12 +103,12 @@ A mesma simulação, em três passagens, na URL pública. Relatórios em `report
 
 | Página | Performance | Accessibility | Best Practices | SEO |
 | --- | ---: | ---: | ---: | ---: |
-| Home mobile | 86 | 100 | 100 | 100 |
+| Home mobile | 99 | 100 | 100 | 100 |
 | Home desktop | 100 | 100 | 100 | 100 |
-| Detalhe mobile | 86 | 100 | 100 | 100 |
+| Detalhe mobile | 99 | 100 | 100 | 100 |
 | Detalhe desktop | 100 | 100 | 100 | 100 |
 
-Home mobile pública: 86, 84 e 86, com LCP de 2,5 s e TBT de 460 ms, 530 ms e 460 ms. Detalhe mobile público: 79, 86 e 90, com LCP de 2,7 s, 2,5 s e 2,5 s, CLS 0,035 e TBT de 740 ms, 470 ms e 330 ms. Desktop público ficou em 100 nas três passagens das duas páginas, com LCP de 0,5 s e TBT de 0 ms. A causa do mobile abaixo de 90 está em `ARCHITECTURE.md`.
+Home mobile pública: 99, 99 e 99, com LCP de 1,4 s, 1,7 s e 1,7 s e TBT de 110 ms, 100 ms e 90 ms. Detalhe mobile público: 99, 96 e 100 (mediana 99), com LCP de 1,2 s, 2,3 s e 1,7 s, CLS 0,035 e TBT de 100 ms, 150 ms e 60 ms. Desktop público ficou em 100 nas três passagens das duas páginas, com LCP de 0,5 s e TBT de 0 ms. O mobile público saiu de 86 para 99 depois de repartir o boot (React, MSW REST, Socket.IO e painel de cenários em tarefas separadas). Detalhes em `ARCHITECTURE.md`.
 
 Para repetir o preview local:
 
