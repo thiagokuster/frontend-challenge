@@ -86,7 +86,7 @@ As senhas existem só no seed para serem hasheadas com SHA-256. O banco simulado
 
 ## Testes
 
-Os specs estão em `e2e/`. Cada teste começa isolado, em geral com `?reset=1`. Os projetos cobrem desktop 1440, mobile 390 e um recorte de tablet 768. Há regressão visual de início, detalhe, carrinho e pagamento. A suíte completa tem 51 testes: 23 desktop, 23 mobile, 1 tablet e 4 visuais. O relatório HTML fica em `reports/playwright` e os traces das falhas em `test-results`.
+Os specs estão em `e2e/`. Cada teste começa isolado, em geral com `?reset=1`. Os projetos cobrem desktop 1440, mobile 390 e um recorte de tablet 768. Há regressão visual de início, detalhe, carrinho e pagamento. A suíte completa tem 51 testes: 23 desktop, 23 mobile, 1 tablet e 4 visuais. `npx playwright test --list` termina em `Total: 51 tests in 3 files`. O relatório HTML e os traces não entram no Git: `reports/playwright` e `test-results` estão no `.gitignore`, e a pasta `reports` versionada guarda só o Lighthouse. Os dois nascem na máquina que roda `npm run test:e2e`. O HTML abre com `npm run test:e2e:report`.
 
 O Lighthouse 13.6.0 mediu o preview de produção em `http://127.0.0.1:4173`, com o Chrome do Playwright e a simulação padrão (mobile em Slow 4G e CPU 4×; desktop no preset desktop). Cada página teve três passagens. A mediana é o valor do meio. Relatórios HTML e JSON em `reports/lighthouse/`, resumo em `reports/lighthouse/summary.json`.
 
