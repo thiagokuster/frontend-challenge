@@ -86,7 +86,7 @@ As senhas existem só no seed para serem hasheadas com SHA-256. O banco simulado
 
 ## Testes
 
-Os specs estão em `e2e/`. Cada teste começa isolado, em geral com `?reset=1`. Os projetos cobrem desktop 1440, mobile 390 e um recorte de tablet 768. Há regressão visual de início, detalhe, carrinho e pagamento. A suíte completa tem 51 testes: 23 desktop, 23 mobile, 1 tablet e 4 visuais. `npx playwright test --list` termina em `Total: 51 tests in 3 files`. O relatório HTML e os traces não entram no Git: `reports/playwright` e `test-results` estão no `.gitignore`, e a pasta `reports` versionada guarda só o Lighthouse. Os dois nascem na máquina que roda `npm run test:e2e`. O HTML abre com `npm run test:e2e:report`.
+Os specs estão em `e2e/`. Cada teste começa isolado, em geral com `?reset=1`. Os projetos cobrem desktop 1440, mobile 390 e um recorte de tablet 768. Há regressão visual de início, detalhe, carrinho e pagamento. A suíte completa tem 51 testes, todos aprovados em 29 de novembro de 2026: 23 desktop, 23 mobile, 1 tablet e 4 visuais. `npx playwright test --list` termina em `Total: 51 tests in 3 files`. O relatório HTML e os traces não entram no Git: `reports/playwright` e `test-results` estão no `.gitignore`, e a pasta `reports` versionada guarda só o Lighthouse. Os dois nascem na máquina que roda `npm run test:e2e`. O HTML abre com `npm run test:e2e:report`.
 
 O Lighthouse 13.6.0 mediu o preview de produção em `http://127.0.0.1:4173`, com o Chrome do Playwright e a simulação padrão (mobile em Slow 4G e CPU 4×; desktop no preset desktop). Cada página teve três passagens. A mediana é o valor do meio. Relatórios HTML e JSON em `reports/lighthouse/`, resumo em `reports/lighthouse/summary.json`.
 
@@ -103,12 +103,12 @@ A mesma simulação, em três passagens, na URL pública. Relatórios em `report
 
 | Página | Performance | Accessibility | Best Practices | SEO |
 | --- | ---: | ---: | ---: | ---: |
-| Home mobile | 92 | 100 | 100 | 100 |
+| Home mobile | 99 | 100 | 100 | 100 |
 | Home desktop | 100 | 100 | 100 | 100 |
 | Detalhe mobile | 95 | 100 | 100 | 100 |
-| Detalhe desktop | 99 | 100 | 100 | 100 |
+| Detalhe desktop | 100 | 100 | 100 | 100 |
 
-Home mobile pública: 91, 92 e 94 (mediana 92), com LCP de 1,7 s, 1,7 s e 2,0 s e TBT de 370 ms, 340 ms e 270 ms. Detalhe mobile público: 97, 95 e 90 (mediana 95), com LCP de 1,4 s, 2,0 s e 2,3 s, CLS 0,035 e TBT de 200 ms, 230 ms e 370 ms. Home desktop ficou em 100 nas três passagens (LCP 0,4–0,5 s; TBT 0–50 ms). Detalhe desktop: 99, 100 e 98 (mediana 99), LCP 0,4–0,5 s, CLS 0,021, TBT 80–120 ms. A medição anterior, depois de repartir o boot, tinha ficado em 99 no mobile. Esta re-medição no mesmo alias continua ≥ 90. Detalhes em `ARCHITECTURE.md`.
+Medição de 29 de novembro de 2026, no alias que já servia o catálogo e as edições. Home mobile pública: 83, 99 e 99 (mediana 99), com LCP de 1,5 s, 1,4 s e 1,7 s e TBT de 670 ms, 140 ms e 110 ms. A passagem de 83 ficou limitada pelo TBT. Detalhe mobile público: 95, 97 e 93 (mediana 95), com LCP de 2,3 s, 1,7 s e 2,3 s, CLS 0,055 e TBT de 190 ms, 180 ms e 250 ms. Home desktop ficou em 100 nas três passagens (LCP 0,4 s; CLS 0,017; TBT 0 ms). Detalhe desktop: 100, 99 e 100 (mediana 100), LCP 0,4 s, CLS 0,025, TBT 60 ms, 110 ms e 0 ms. A mediana continua ≥ 90. Detalhes em `ARCHITECTURE.md`.
 
 Para repetir o preview local:
 
