@@ -15,6 +15,7 @@ dist-ssr
 reports/*
 !reports/lighthouse/
 test-results
+.figma-ref
 playwright-report
 blob-report
 

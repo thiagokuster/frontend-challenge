@@ -1,4 +1,4 @@
-import { useNavigate, useSearch } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -13,6 +13,7 @@ import { NETWORK_LABEL, type Network } from '@/shared/lib/pricing'
 import { ErrorState, EmptyState } from '@/shared/ui/feedback'
 import { cn } from '@/shared/lib/cn'
 import { LcpSlot } from '@/shared/ui/lcp-image'
+import { IconArrow } from '@/shared/ui/icons'
 import { scrollCatalogIntoView } from '@/shared/ui/market-link'
 
 const SORT_LABEL = {
@@ -164,6 +165,19 @@ export function HomePage() {
             }) ?? <li className="skeleton h-40" />}
           </ul>
           <h3 className="mt-6 text-sm font-bold">Faixa de preço</h3>
+          <label className="mt-3 block text-xs text-secondary">
+            Preço: {min || list.data?.facets.priceMin || '0'} – {max || list.data?.facets.priceMax || '0'} ETH
+            <input
+              type="range"
+              className="mt-2 w-full accent-primary"
+              min={Number(list.data?.facets.priceMin || 0)}
+              max={Number(list.data?.facets.priceMax || 20)}
+              step="0.01"
+              value={Number(max || list.data?.facets.priceMax || 0)}
+              aria-label="Preço máximo"
+              onChange={(event) => setMax(event.target.value)}
+            />
+          </label>
           <form
             className="mt-3 grid grid-cols-2 gap-2"
             onSubmit={(event) => {
@@ -202,6 +216,13 @@ export function HomePage() {
               )
             })}
           </ul>
+          {featured.data?.items[0] ? (
+            <Link to="/nfts/$nftId" params={{ nftId: featured.data.items[0].id }} className="mt-6 block overflow-hidden rounded-xl border border-line">
+              <p className="px-3 pt-3 text-xs font-bold tracking-[0.14em]">NFT EM DESTAQUE</p>
+              <p className="px-3 text-xs font-bold text-primary">OFERTA LIMITADA</p>
+              <img src={featured.data.items[0].image} alt="" width={320} height={320} className="mt-3 aspect-square w-full object-cover" />
+            </Link>
+          ) : null}
         </aside>
 
         <div>
@@ -322,6 +343,15 @@ export function HomePage() {
                   </button>
                 )
               })}
+              <button
+                type="button"
+                aria-label="Próxima página"
+                className="grid size-10 place-items-center rounded-md border border-line text-secondary disabled:opacity-40"
+                disabled={search.page >= pages}
+                onClick={() => update({ page: search.page + 1 }, false)}
+              >
+                <IconArrow className="size-4 -rotate-90" />
+              </button>
             </nav>
           ) : null}
         </div>
@@ -334,10 +364,10 @@ export function HomePage() {
 
 function Journal() {
   const posts = [
-    ['12 de setembro', 'Como funciona a propriedade de NFTs'],
-    ['13 de setembro', '10 artistas digitais para acompanhar'],
-    ['15 de setembro', 'Raridade, atributos e procedência'],
-    ['15 de setembro', 'Como proteger sua carteira'],
+    ['12 de setembro', '6 min', 'Como funciona a propriedade de NFTs', 'Aprenda a colecionar, negociar e verificar ativos digitais.', '/images/nfts/emerald-ape.jpg'],
+    ['13 de setembro', '2 min', '10 artistas digitais para acompanhar', 'Conheça criadores que moldam a cultura digital.', '/images/nfts/sage-nomad.jpg'],
+    ['15 de setembro', '3 min', 'Raridade, atributos e procedência', 'Entenda raridade, procedência, direitos autorais e utilidade.', '/images/nfts/violet-nomad.jpg'],
+    ['15 de setembro', '2 min', 'Como proteger sua carteira', 'Proteja sua carteira, seus ativos e sua identidade.', '/images/nfts/golden-beat.jpg'],
   ]
   return (
     <section className="grid gap-6" aria-labelledby="journal-title">
@@ -367,11 +397,12 @@ function Journal() {
         <h2 id="journal-title" className="text-center text-2xl font-bold">Diário da Cunhagem</h2>
         <p className="mt-2 text-center text-sm text-text-secondary">Histórias, guias e insights para colecionadores.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {posts.map(([date, title], index) => (
+          {posts.map(([date, minutes, title, summary, image]) => (
             <article key={title} className="rounded-2xl bg-surface-card p-4">
-              <img src={['/images/nfts/emerald-ape.jpg', '/images/nfts/sage-nomad.jpg', '/images/nfts/violet-nomad.jpg', '/images/nfts/golden-beat.jpg'][index]} alt="" width={640} height={640} loading="lazy" decoding="async" fetchPriority="low" className="aspect-square w-full rounded-xl object-cover" />
-              <p className="mt-3 text-xs text-secondary">{date}</p>
+              <img src={image} alt="" width={640} height={640} loading="lazy" decoding="async" fetchPriority="low" className="aspect-square w-full rounded-xl object-cover" />
+              <p className="mt-3 text-xs text-secondary">{date} · Leitura de {minutes}</p>
               <h3 className="mt-2 text-sm font-bold">{title}</h3>
+              <p className="mt-2 text-xs leading-5 text-text-secondary">{summary}</p>
               <button type="button" className="mt-3 text-xs font-bold text-primary" onClick={() => toast.message('Artigo fora do escopo da demonstração.')}>
                 Ler mais
               </button>

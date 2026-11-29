@@ -80,38 +80,53 @@ export function DetailPage() {
         <MarketLink className="hover:text-foreground">Mercado</MarketLink>
       </p>
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="min-w-0">
-          <div className="overflow-hidden rounded-2xl" data-edition={edition?.label}>
-            {look.filter === 'none' ? (
-              <LcpSlot src={look.src} alt={nft.name} width={800} height={800} className="aspect-square w-full object-cover" />
-            ) : (
-              <img src={look.src} alt={nft.name} width={800} height={800} className="aspect-square w-full object-cover" style={{ filter: look.filter }} />
-            )}
-          </div>
-          <div className="mt-3 grid grid-cols-3 gap-3">
+        <div className="grid min-w-0 grid-cols-[72px_1fr] gap-3">
+          <div className="grid content-start gap-3">
             {nft.editions.map((item) => {
               const thumb = nftLook(nft.id, nft.image, item.id)
               const selected = item.id === edition?.id
               return (
                 <button key={item.id} type="button" aria-label={`Edição ${item.label}`} aria-pressed={selected} className={cn('overflow-hidden rounded-lg border', selected ? 'border-primary' : 'border-transparent')} onClick={() => { setEditionId(item.id); setQuantity(1) }}>
-                  <img src={thumb.src} alt="" width={160} height={160} loading="lazy" className="aspect-square w-full object-cover" style={{ filter: thumb.filter }} />
+                  <img src={thumb.src} alt="" width={72} height={72} loading="lazy" className="aspect-square w-full object-cover" style={{ filter: thumb.filter }} />
                 </button>
               )
             })}
           </div>
-          <p className="mt-2 text-xs text-secondary">A arte muda conforme a edição escolhida.</p>
+          <div>
+            <div className="overflow-hidden rounded-2xl" data-edition={edition?.label}>
+              {look.filter === 'none' ? (
+                <LcpSlot src={look.src} alt={nft.name} width={800} height={800} className="aspect-square w-full object-cover" />
+              ) : (
+                <img src={look.src} alt={nft.name} width={800} height={800} className="aspect-square w-full object-cover" style={{ filter: look.filter }} />
+              )}
+            </div>
+            <p className="mt-2 text-xs text-secondary">A arte muda conforme a edição escolhida.</p>
+          </div>
         </div>
         <div>
           <h1 className="text-3xl font-bold">{nft.name}</h1>
           <p className="mt-3 text-2xl font-bold text-primary">{formatEth(nft.price)}</p>
+          <p className="mt-2 text-sm text-primary" aria-label={`${Math.min(5, Math.max(1, Math.round(nft.reviewCount / 4)))} de 5 estrelas`}>
+            {'★'.repeat(Math.min(5, Math.max(1, Math.round(nft.reviewCount / 4))))}
+            {'☆'.repeat(5 - Math.min(5, Math.max(1, Math.round(nft.reviewCount / 4))))}
+            <span className="ml-2 text-text-secondary">{nft.reviewCount} avaliações de colecionadores</span>
+          </p>
           {nft.previousPrice ? (
             <p className="text-sm text-secondary">
               <span className="sr-only">Preço anterior: </span>
               {formatEth(nft.previousPrice)}
             </p>
           ) : null}
-          <p className="mt-2 text-sm text-text-secondary">{nft.reviewCount} avaliações de colecionadores</p>
-          <p className="mt-5 text-sm leading-6 text-text-secondary">{nft.description}</p>
+          <h2 className="mt-5 text-sm font-bold">Sobre este NFT</h2>
+          <p className="mt-2 text-sm leading-6 text-text-secondary">{nft.description}</p>
+          <p className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+            <span>Compartilhar</span>
+            {['in', 'e-mail', 'x'].map((channel) => (
+              <button key={channel} type="button" className="text-primary" onClick={() => toast.message('Compartilhamento simulado', { description: channel })}>
+                {channel}
+              </button>
+            ))}
+          </p>
           <fieldset className="mt-6">
             <legend className="text-sm font-bold">Edição</legend>
             <div className="mt-3 flex flex-wrap gap-2">

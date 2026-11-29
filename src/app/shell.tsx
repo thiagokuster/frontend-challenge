@@ -1,5 +1,6 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { Bell, Heart, House, Search, Shield, ShoppingBag, UserRound, Users } from 'lucide-react'
+import { Bell, Heart, House, Shield, Users } from 'lucide-react'
+import { IconMessage, IconSearch, IconShop, IconUser } from '@/shared/ui/icons'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -66,7 +67,7 @@ export function AppShell() {
           <div className="ml-auto flex items-center gap-2">
             <SearchDialog />
             <Link to="/cart" aria-label={`Carrinho, ${count} itens`} className="relative grid size-10 place-items-center rounded-md hover:bg-surface-raised">
-              <ShoppingBag className="size-5" />
+              <IconShop className="size-5" />
               {count > 0 ? (
                 <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-ink">
                   {count}
@@ -82,7 +83,7 @@ export function AppShell() {
                 {session.user.avatarUrl ? (
                   <img src={session.user.avatarUrl} alt="" className="size-full object-cover" />
                 ) : (
-                  <UserRound className="size-5" />
+                  <IconUser className="size-5" />
                 )}
                 </Link>
               </>
@@ -116,7 +117,7 @@ function SearchDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <button type="button" className="grid size-10 place-items-center rounded-md hover:bg-surface-raised" aria-label="Buscar NFTs" onClick={() => setOpen(true)}>
-        <Search className="size-5" />
+        <IconSearch className="size-5" />
       </button>
       <DialogContent title="Buscar coleções" description="A busca atualiza o catálogo e fica na URL.">
         <form
@@ -195,7 +196,7 @@ function LaunchNotice() {
         setDone(value)
       }}
     >
-      <h2 className="text-sm font-bold">Antecipe-se ao próximo lançamento</h2>
+      <h2 className="flex items-center gap-2 text-sm font-bold"><IconMessage className="size-4 text-primary" />Antecipe-se ao próximo lançamento</h2>
       <p className="text-sm leading-6 text-text-secondary">Receba lançamentos selecionados, histórias de criadores e novidades do mercado.</p>
       {done ? (
         <p className="text-sm text-success" role="status">Inscrição registrada para {done}.</p>
@@ -224,21 +225,47 @@ function LaunchNotice() {
 function SiteFooter() {
   return (
     <footer className="border-t border-primary/25 bg-surface-dark">
-      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-4">
+      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 md:grid-cols-2 lg:grid-cols-5">
         <div>
           <p className="text-sm font-bold tracking-[0.18em]">KURIO</p>
           <p className="mt-3 text-sm text-text-secondary">Feito para colecionadores, criadores e cultura.</p>
           <p className="mt-4 text-sm">contato@email.com</p>
           <p className="text-sm text-text-secondary">+55 11 4002 8922</p>
         </div>
-        <FooterColumn title="Meu perfil" items={['Meu perfil', 'Minha coleção', 'Atividade']} />
-        <FooterColumn title="Central de ajuda" items={['Como comprar NFTs', 'Carteira e segurança', 'Política do mercado']} />
-        <FooterColumn title="Coleções" items={['Arte digital', 'Fotografia', 'Música', 'Arte 3D']} />
+        <FooterColumn title="Meu perfil" items={['Meu perfil', 'Minha coleção', 'Atividade', 'Lista de interesse', 'Estúdio do criador']} />
+        <FooterColumn title="Central de ajuda" items={['Como comprar NFTs', 'Carteira e segurança', 'Política do mercado', 'Denunciar item']} />
+        <FooterColumn title="Coleções" items={['Arte digital', 'Fotografia', 'Música', 'Arte 3D', 'Utilidade']} />
+        <div>
+          <h2 className="text-sm font-bold">Redes sociais</h2>
+          <ul className="mt-3 flex gap-3">
+            {SOCIAL.map((item) => (
+              <li key={item.label}>
+                <button type="button" aria-label={item.label} className="grid size-8 place-items-center rounded-full border border-line text-text-secondary hover:text-foreground" onClick={() => outOfScope(item.label)}>
+                  <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true"><path d={item.path} /></svg>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <h2 className="mt-6 text-sm font-bold">Carteiras compatíveis</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {['MetaMask', 'WalletConnect', 'Coinbase'].map((wallet) => (
+              <li key={wallet} className="rounded-sm border border-line px-2 py-1 text-[10px] tracking-wide text-text-secondary">{wallet}</li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="border-t border-line px-4 py-4 text-center text-xs text-secondary">© 2026 Kurio. Propriedade digital para colecionadores.</div>
     </footer>
   )
 }
+
+const SOCIAL = [
+  { label: 'Facebook', path: 'M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6l.4-3H13v-2c0-.6.4-1 1-1z' },
+  { label: 'Instagram', path: 'M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm8 2H8a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3zm-4 3.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 2A1.8 1.8 0 1 0 13.8 12 1.8 1.8 0 0 0 12 10.2zM17.4 7.1a1 1 0 1 1-1 1 1 1 0 0 1 1-1z' },
+  { label: 'X', path: 'M4 4h3.2l4.1 5.6L15.8 4H20l-6.3 7.2L20.4 20h-3.2l-4.5-6.1L7.8 20H3.6l6.7-7.7z' },
+  { label: 'LinkedIn', path: 'M6.5 9H4V20h2.5zM5.2 4A1.6 1.6 0 1 0 5.2 7.2 1.6 1.6 0 0 0 5.2 4zM20 20h-2.5v-5.6c0-1.6-.6-2.6-2-2.6a2.2 2.2 0 0 0-2 1.5 2.7 2.7 0 0 0-.1 1v5.7H11V9h2.4v1.5a3.4 3.4 0 0 1 3-1.7c2.2 0 3.6 1.4 3.6 4.5z' },
+  { label: 'YouTube', path: 'M23 12.2s0-3.2-.4-4.6a3 3 0 0 0-2.1-2.1C18.9 5 12 5 12 5s-6.9 0-8.5.5a3 3 0 0 0-2.1 2.1C1 9 1 12.2 1 12.2s0 3.2.4 4.6a3 3 0 0 0 2.1 2.1C5.1 19.4 12 19.4 12 19.4s6.9 0 8.5-.5a3 3 0 0 0 2.1-2.1c.4-1.4.4-4.6.4-4.6zM9.8 15.5v-6.6l6.2 3.3z' },
+]
 
 function FooterColumn({ title, items }: { title: string; items: string[] }) {
   return (
@@ -273,15 +300,15 @@ function MobileTabBar({ pathname, signedIn }: { pathname: string; signedIn: bool
         {item(pathname.startsWith('/favorites'), <Heart className="size-5" />, 'Favoritos')}
       </Link>
       <Link to="/cart" aria-label="Carrinho">
-        {item(pathname.startsWith('/cart'), <ShoppingBag className="size-5" />, 'Carrinho')}
+        {item(pathname.startsWith('/cart'), <IconShop className="size-5" />, 'Carrinho')}
       </Link>
       {signedIn ? (
         <Link to="/account/profile" aria-label="Conta">
-          {item(pathname.startsWith('/account'), <UserRound className="size-5" />, 'Conta')}
+          {item(pathname.startsWith('/account'), <IconUser className="size-5" />, 'Conta')}
         </Link>
       ) : (
         <Link to="/login" search={{ redirect: pathname }} aria-label="Entrar">
-          {item(pathname.startsWith('/login'), <UserRound className="size-5" />, 'Entrar')}
+          {item(pathname.startsWith('/login'), <IconUser className="size-5" />, 'Entrar')}
         </Link>
       )}
     </nav>

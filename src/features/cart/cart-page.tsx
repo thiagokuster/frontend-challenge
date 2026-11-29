@@ -1,13 +1,18 @@
 import { Link } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useCartMutations, useCartQuery } from '@/features/cart/use-cart'
+import { NftCard } from '@/features/catalog/nft-card'
+import { fetchNfts } from '@/shared/api/resources'
 import { nftLook } from '@/shared/lib/artwork'
 import { formatEth } from '@/shared/lib/money'
 import { Button } from '@/shared/ui/button'
 import { EmptyState, ErrorState, Skeleton } from '@/shared/ui/feedback'
 import { MarketLink } from '@/shared/ui/market-link'
 import { ApiError } from '@/shared/api/errors'
+
+const cartColumns = 'grid grid-cols-[minmax(180px,1.6fr)_96px_168px_88px_44px] items-center gap-3'
 
 export function CartPage() {
   const cart = useCartQuery()
@@ -38,34 +43,51 @@ export function CartPage() {
   const pricing = cart.data.pricing
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
-      <section>
+      <section className="min-w-0">
         <h1 className="text-3xl font-bold">Carrinho</h1>
-        <ul className="mt-6 grid gap-4">
-          {cart.data.items.map((item) => {
-            const look = nftLook(item.nftId, item.image, item.editionId)
-            return (
-            <li key={item.id} className="grid grid-cols-[88px_1fr] gap-4 rounded-2xl bg-surface-card p-4 sm:grid-cols-[104px_1fr_auto]">
-              <img src={look.src} alt="" width={104} height={104} className="size-[88px] rounded-lg object-cover sm:size-[104px]" style={{ filter: look.filter }} />
-              <div>
-                <h2 className="font-bold">{item.name}</h2>
-                <p className="mt-1 text-sm text-secondary">ID do token: {item.tokenId}</p>
-                <p className="text-sm text-secondary">Edição {item.editionLabel}</p>
-                <p className="mt-2 text-sm text-primary">{formatEth(item.unitPrice)}</p>
-                <div className="mt-3 flex items-center gap-2">
-                  <button type="button" aria-label={`Diminuir ${item.name}`} className="grid size-9 place-items-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40" disabled={item.quantity <= 1} onClick={() => mutations.update.mutate({ itemId: item.id, quantity: item.quantity - 1 })}>−</button>
-                  <span aria-live="polite">{item.quantity}</span>
-                  <button type="button" aria-label={`Aumentar ${item.name}`} className="grid size-9 place-items-center rounded-full border border-line" onClick={() => mutations.update.mutate({ itemId: item.id, quantity: item.quantity + 1 })}>+</button>
-                  <button type="button" aria-label={`Remover ${item.name}`} className="ml-1 grid size-9 place-items-center rounded-full border border-line text-danger" onClick={() => mutations.remove.mutate(item.id)}>
-                    <Trash2 className="size-4" aria-hidden="true" />
-                  </button>
-                </div>
-                {item.quantity > item.available ? <p className="mt-2 text-xs text-danger">Disponibilidade atual: {item.available}</p> : null}
+        <div className="mt-6 grid grid-cols-[minmax(0,1fr)]">
+          <div className="overflow-x-auto">
+            <div role="table" className="min-w-[680px] text-left text-sm">
+              <div role="row" className={`${cartColumns} pb-3 text-secondary`}>
+                <span role="columnheader">NFTs</span>
+                <span role="columnheader">Preço</span>
+                <span role="columnheader">Edições</span>
+                <span role="columnheader">Total</span>
+                <span role="columnheader" className="sr-only">Remover</span>
               </div>
-              <p className="text-sm font-bold sm:text-right">{formatEth(item.lineTotal)}</p>
-            </li>
-            )
-          })}
-        </ul>
+              {cart.data.items.map((item) => {
+                const look = nftLook(item.nftId, item.image, item.editionId)
+                return (
+                  <div key={item.id} role="row" className={`${cartColumns} border-t border-line py-4`}>
+                    <div role="cell" className="flex items-center gap-3">
+                      <img src={look.src} alt="" width={64} height={64} className="size-16 rounded-lg object-cover" style={{ filter: look.filter }} />
+                      <span>
+                        <h2 className="font-bold">{item.name}</h2>
+                        <span className="text-xs text-secondary">ID do token: {item.tokenId}</span>
+                      </span>
+                    </div>
+                    <div role="cell" className="text-primary">{formatEth(item.unitPrice)}</div>
+                    <div role="cell">
+                      <span className="flex items-center gap-2">
+                        <button type="button" aria-label={`Diminuir ${item.name}`} className="grid size-9 place-items-center rounded-full border border-line disabled:cursor-not-allowed disabled:opacity-40" disabled={item.quantity <= 1} onClick={() => mutations.update.mutate({ itemId: item.id, quantity: item.quantity - 1 })}>−</button>
+                        <span aria-live="polite">{item.quantity}</span>
+                        <button type="button" aria-label={`Aumentar ${item.name}`} className="grid size-9 place-items-center rounded-full border border-line" onClick={() => mutations.update.mutate({ itemId: item.id, quantity: item.quantity + 1 })}>+</button>
+                      </span>
+                      <span className="mt-1 block text-xs text-secondary">Edição {item.editionLabel}</span>
+                      {item.quantity > item.available ? <span className="mt-1 block text-xs text-danger">Disponibilidade atual: {item.available}</span> : null}
+                    </div>
+                    <div role="cell" className="font-bold">{formatEth(item.lineTotal)}</div>
+                    <div role="cell">
+                      <button type="button" aria-label={`Remover ${item.name}`} className="grid size-9 place-items-center rounded-full border border-line text-danger" onClick={() => mutations.remove.mutate(item.id)}>
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
       </section>
       <aside className="h-fit rounded-2xl bg-surface-card p-5" data-testid="cart-summary">
         <h2 className="text-lg font-bold">Resumo</h2>
@@ -89,11 +111,39 @@ export function CartPage() {
         <dl className="mt-5 grid gap-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatEth(pricing.subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Desconto</dt><dd>{formatEth(pricing.discount)}</dd></div>
-          <div className="flex justify-between"><dt>Taxa de rede</dt><dd>Calculada no pagamento</dd></div>
+          <div className="grid grid-cols-[1fr_auto] gap-3"><dt>Taxa de rede</dt><dd className="text-right">No pagamento</dd></div>
           <div className="mt-2 flex justify-between border-t border-line pt-3 text-base font-bold"><dt>Total parcial</dt><dd>{formatEth(pricing.total)}</dd></div>
         </dl>
-        <Link to="/checkout" className="mt-5 flex h-12 items-center justify-center rounded-md bg-primary font-bold text-ink">Ir para pagamento</Link>
+        <Link to="/checkout" className="mt-5 flex h-12 items-center justify-center rounded-md bg-primary font-bold text-ink">Conectar e finalizar</Link>
+        <MarketLink className="mt-3 block text-center text-sm text-secondary hover:text-foreground">Continuar explorando</MarketLink>
       </aside>
+      <AlsoViewed exclude={cart.data.items.map((item) => item.nftId)} />
     </div>
+  )
+}
+
+function AlsoViewed({ exclude }: { exclude: string[] }) {
+  const excluded = exclude.join(',')
+  const related = useQuery({
+    queryKey: ['also-viewed', excluded],
+    queryFn: async ({ signal }) => {
+      const base = { q: '', categories: [], networks: [], priceMin: '', priceMax: '', sort: 'recent' as const, tab: 'all' as const, page: 1 }
+      const first = await fetchNfts(base, signal)
+      const pages = Math.max(1, Math.ceil(first.total / first.pageSize))
+      const rest = await Promise.all(Array.from({ length: Math.min(pages, 4) - 1 }, (_, index) => fetchNfts({ ...base, page: index + 2 }, signal)))
+      const skip = new Set(excluded.split(','))
+      return [first, ...rest].flatMap((page) => page.items).filter((item) => !skip.has(item.id)).slice(0, 5)
+    },
+  })
+  if (!related.data?.length) return null
+  return (
+    <section className="min-w-0 lg:col-span-2" aria-labelledby="also-viewed-title">
+      <h2 id="also-viewed-title" className="text-xl font-bold">Colecionadores também viram</h2>
+      <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {related.data.map((nft) => (
+          <NftCard key={nft.id} nft={nft} />
+        ))}
+      </div>
+    </section>
   )
 }

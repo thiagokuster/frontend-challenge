@@ -1,5 +1,5 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { X } from 'lucide-react'
+import { IconClose } from '@/shared/ui/icons'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/cn'
 
@@ -35,7 +35,7 @@ export function DialogContent({
         )}
         <div className="mt-5">{children}</div>
         <DialogPrimitive.Close className="absolute top-3 right-3 grid size-10 place-items-center rounded-md text-secondary hover:text-foreground" aria-label="Fechar">
-          <X className="size-4" />
+          <IconClose className="size-4" />
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

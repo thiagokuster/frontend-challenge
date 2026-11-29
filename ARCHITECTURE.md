@@ -80,7 +80,7 @@ Links editoriais (Criadores, Aprenda, diário, rodapé) informam que estão fora
 
 ## Desvios do Figma
 
-O arquivo está bloqueado para edição e exportação. As cores, a fonte Roboto Mono, o wordmark KURIO e a composição (hero, filtros, grade, diário, rodapé, telas de conta) foram lidos dos frames. Medidas que não puderam ser inspecionadas a 100% foram aproximadas. Os ícones são Lucide, não os vetores exportados do arquivo. As quatro artes foram geradas para esta entrega porque o arquivo não permitiu baixar os assets; elas se repetem no catálogo, como o Figma, que também reutiliza poucas imagens. Perfil e carteiras no mobile seguem o mesmo sistema visual, sem um frame dedicado.
+O quadro exportado (`Frontend Challenge.png`, 8000×7453) e seis SVGs (busca, usuário, sacola, seta, fechar e mensagem) foram lidos do zip. Busca, usuário, sacola, seta, fechar e mensagem usam esses paths em `src/shared/ui/icons.tsx`. As cores `#F5F1EB`, `#D28A4C`, `#B39463` e `#CFB28C` são `foreground`, `primary`, `secondary` e `text-secondary` no tema. Coração, casa, escudo, sino e pessoas continuam no Lucide porque o zip não traz esses vetores. Busca, favoritos e o selo RARO existem porque o enunciado pede busca e lista de interesse; o quadro do catálogo não mostra o campo de busca nem o coração. As quatro artes foram geradas para esta entrega: o zip não inclui os arquivos de imagem, e o quadro também reutiliza poucas fotos. O pagamento mostra o perfil do colecionador e cartões de carteira com os nomes MetaMask, WalletConnect e Coinbase sobre as carteiras simuladas da conta. O carrinho é tabela, com "Conectar e finalizar" e "Colecionadores também viram". O detalhe tem miniaturas na coluna, breadcrumb, estrelas, "Sobre este NFT" e compartilhar.
 
 ## Performance
 

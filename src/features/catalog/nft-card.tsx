@@ -16,7 +16,7 @@ export function NftCard({
 }) {
   const look = nftLook(nft.id, nft.image)
   return (
-    <article className="group">
+    <article className="group min-w-0">
       <div className="relative overflow-hidden rounded-xl bg-[#efe7dc]">
         {nft.rare ? (
           <span className="absolute top-3 left-3 z-10 rounded-sm bg-primary px-2 py-1 text-[11px] font-bold text-ink">RARO</span>

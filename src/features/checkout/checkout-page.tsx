@@ -38,6 +38,9 @@ export function CheckoutPage() {
   const queryClient = useQueryClient()
   const stale = useQuoteStale()
   const [reviewOpen, setReviewOpen] = useState(false)
+  const [username, setUsername] = useState('')
+  const [referral, setReferral] = useState('')
+  const [note, setNote] = useState('')
   const [pendingBody, setPendingBody] = useState<CheckoutBody | null>(null)
   const [attemptStamp, setAttemptStamp] = useState(0)
   const userId = session?.user.id ?? ''
@@ -159,8 +162,9 @@ export function CheckoutPage() {
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <section>
         <h1 className="text-3xl font-bold">Pagamento</h1>
+        <h2 className="mt-6 text-lg font-bold">Perfil do colecionador</h2>
         <form
-          className="mt-6 grid gap-4"
+          className="mt-4 grid gap-4 sm:grid-cols-2"
           onSubmit={form.handleSubmit((values) => {
             if (blocked) {
               toast.message('Atualize a cotação antes de continuar.')
@@ -182,11 +186,17 @@ export function CheckoutPage() {
           })}
           noValidate
         >
-          <Field id="collector" label="Nome do colecionador" error={form.formState.errors.collectorName?.message}>
+          <Field id="collector" label="Nome de exibição" error={form.formState.errors.collectorName?.message}>
             {(props) => <Input {...props} {...form.register('collectorName')} />}
+          </Field>
+          <Field id="username" label="Nome de usuário">
+            {(props) => <Input {...props} value={username} onChange={(event) => setUsername(event.target.value)} />}
           </Field>
           <Field id="email" label="E-mail" error={form.formState.errors.email?.message}>
             {(props) => <Input {...props} type="email" autoComplete="email" {...form.register('email')} />}
+          </Field>
+          <Field id="address" label="Endereço da carteira">
+            {(props) => <Input {...props} readOnly value={wallets.data.items.find((item) => item.id === walletId)?.address ?? ''} placeholder="0x" />}
           </Field>
           {network === 'ethereum' ? (
             <Field id="ens" label="Nome ENS" hint="Só na Ethereum. O sufixo .eth é fixo." error={form.formState.errors.ensName?.message}>
@@ -198,24 +208,34 @@ export function CheckoutPage() {
               )}
             </Field>
           ) : null}
-          <Field id="wallet" label="Carteira" error={form.formState.errors.walletId?.message}>
-            {(props) => (
-              <select {...props} className="h-11 rounded-md border border-line bg-ink px-3" {...form.register('walletId')}>
-                <option value="">Selecione</option>
-                {wallets.data.items.map((wallet) => (
-                  <option key={wallet.id} value={wallet.id}>
-                    {wallet.label} · {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
-                  </option>
-                ))}
-              </select>
-            )}
+          <Field id="referral" label="Código de indicação">
+            {(props) => <Input {...props} value={referral} onChange={(event) => setReferral(event.target.value)} />}
           </Field>
+          <div className="sm:col-span-2">
+            <label htmlFor="note" className="text-sm text-text-secondary">Observação do colecionador (opcional)</label>
+            <textarea id="note" value={note} onChange={(event) => setNote(event.target.value)} className="mt-2 h-24 w-full rounded-md border border-line bg-ink px-3 py-2 text-sm" />
+          </div>
+          <fieldset className="sm:col-span-2">
+            <legend className="text-sm text-text-secondary">Carteira e rede</legend>
+            <div className="mt-3 grid gap-2">
+              {wallets.data.items.map((wallet) => (
+                <label key={wallet.id} className="flex items-center gap-3 rounded-xl border border-line px-4 py-3 text-sm has-[:checked]:border-primary">
+                  <input type="radio" value={wallet.id} {...form.register('walletId')} />
+                  <span>
+                    <span className="block font-bold">{WALLET_BRAND[wallet.provider]}</span>
+                    <span className="text-secondary">{wallet.address.slice(0, 6)}…{wallet.address.slice(-4)} · {wallet.label}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            {form.formState.errors.walletId ? <p className="mt-2 text-sm text-danger">{form.formState.errors.walletId.message}</p> : null}
+          </fieldset>
           {wallets.data.items.length === 0 ? (
             <p className="text-sm text-secondary">
               Nenhuma carteira cadastrada. <a className="text-primary" href="/account/wallets">Cadastrar carteira</a>
             </p>
           ) : null}
-          <fieldset>
+          <fieldset className="sm:col-span-2">
             <legend className="text-sm text-text-secondary">Rede</legend>
             <div className="mt-2 flex flex-wrap gap-2">
               {NETWORKS.map((item) => (
@@ -226,7 +246,7 @@ export function CheckoutPage() {
               ))}
             </div>
           </fieldset>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-3 sm:col-span-2">
             <Button type="button" variant="outline" disabled={!walletId || connect.isPending} onClick={() => connect.mutate()}>
               {connected ? 'Conectada' : 'Conectar carteira'}
             </Button>
@@ -242,7 +262,7 @@ export function CheckoutPage() {
             </p>
           ) : null}
           {blocked ? (
-            <div className="rounded-xl border border-amber/40 bg-amber/10 p-4" role="alert">
+            <div className="rounded-xl border border-amber/40 bg-amber/10 p-4 sm:col-span-2" role="alert">
               <p className="font-bold">A cotação mudou</p>
               <ul className="mt-2 grid gap-1 text-sm text-text-secondary">
                 {data.changes.map((change) => (
@@ -255,7 +275,9 @@ export function CheckoutPage() {
               </Button>
             </div>
           ) : null}
-          <Button type="submit" disabled={blocked || submit.isPending}>Revisar pedido</Button>
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={blocked || submit.isPending}>Revisar pedido</Button>
+          </div>
           <SavedAttempt stamp={attemptStamp} userId={userId} onResend={(body) => submit.mutate(body)} pending={submit.isPending} />
         </form>
       </section>
@@ -278,10 +300,12 @@ export function CheckoutPage() {
   )
 }
 
+const WALLET_BRAND = { metamask: 'MetaMask', walletconnect: 'WalletConnect', coinbase: 'Coinbase' } as const
+
 function QuoteSummary({ quote }: { quote: Quote }) {
   return (
     <aside className="h-fit rounded-2xl bg-surface-card p-5" data-testid="quote-summary">
-      <h2 className="text-lg font-bold">Cotação</h2>
+      <h2 className="text-lg font-bold">Seus NFTs</h2>
       <ul className="mt-4 grid gap-3">
         {quote.items.map((item) => {
           const look = nftLook(item.nftId, item.image, item.editionId)
