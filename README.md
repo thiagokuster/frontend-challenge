@@ -136,7 +136,7 @@ URL oficial: https://nft-marketplace-pied-rho.vercel.app
 
 Esse alias é o endereço estável do projeto. Um host no formato `nft-marketplace-af9igdrsz-thiagokuster027-8017.vercel.app` aponta para um deploy específico e muda a cada publicação. A conta é `thiagokuster027-8017`, projeto `nft-marketplace`.
 
-Conferido nesse alias, em um contexto limpo equivalente à primeira visita: o catálogo chega a "NFTs encontrados", `mockServiceWorker.js` fica ativo e controlando a página, e `realtime-status` chega a `Tempo real: connected`. `/nfts/nft_emerald_ape_042` abre direto e continua depois do refresh. `/cart` mostra o carrinho vazio, `/login` o formulário, e `/rota-inexistente` o título "Página não encontrada". O fluxo com `ana@kurio.test` / `Kurio@2026` comprou, pagou e abriu o recibo "Recibo da compra" (`PEDIDO CONFIRMADO`) em `/orders/ord_1e096784`, com o socket conectado.
+Conferido nesse alias em 29 de novembro de 2026, depois do catálogo, das edições e do cadastro, em um contexto limpo (`?reset=1`): `mockServiceWorker.js` controla a página e `realtime-status` chega a `Tempo real: connected`. Em `/nfts/nft_emerald_ape_042`, a edição 1/10 troca a arte para `/images/nfts/sage-nomad.jpg`. A compra dessa edição, com `ana@kurio.test` / `Kurio@2026`, levou o token `#0001` ao carrinho e abriu o recibo "Recibo da compra" (`PEDIDO CONFIRMADO`) em `/orders/ord_cd185aa9`. Abrir `/checkout` direto, com o item ainda no carrinho, e disparar "Preço +10%" mostrou "A cotação mudou", desabilitou "Revisar pedido" e levou a linha de 1,19 ETH para 1,31 ETH. Depois de atualizar a cotação, a compra seguiu até o recibo.
 
 ## Limitações
 
