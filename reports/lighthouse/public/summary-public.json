@@ -1,0 +1,165 @@
+{
+  "base": "https://nft-marketplace-pied-rho.vercel.app",
+  "summary": {
+    "home-mobile": {
+      "runs": [
+        {
+          "performance": 86,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "2.5 s",
+          "cls": "0",
+          "tbt": "460 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 84,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "2.5 s",
+          "cls": "0",
+          "tbt": "530 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 86,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "2.5 s",
+          "cls": "0",
+          "tbt": "460 ms",
+          "lighthouse": "13.6.0"
+        }
+      ],
+      "median": {
+        "performance": 86,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      }
+    },
+    "detail-mobile": {
+      "runs": [
+        {
+          "performance": 79,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "2.7 s",
+          "cls": "0.035",
+          "tbt": "740 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 86,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "2.5 s",
+          "cls": "0.035",
+          "tbt": "470 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 90,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "2.5 s",
+          "cls": "0.035",
+          "tbt": "330 ms",
+          "lighthouse": "13.6.0"
+        }
+      ],
+      "median": {
+        "performance": 86,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      }
+    },
+    "home-desktop": {
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "0.5 s",
+          "cls": "0.001",
+          "tbt": "0 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "0.5 s",
+          "cls": "0.001",
+          "tbt": "0 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "0.5 s",
+          "cls": "0.001",
+          "tbt": "0 ms",
+          "lighthouse": "13.6.0"
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      }
+    },
+    "detail-desktop": {
+      "runs": [
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "0.5 s",
+          "cls": "0.021",
+          "tbt": "0 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "0.5 s",
+          "cls": "0.021",
+          "tbt": "0 ms",
+          "lighthouse": "13.6.0"
+        },
+        {
+          "performance": 100,
+          "accessibility": 100,
+          "bestPractices": 100,
+          "seo": 100,
+          "lcp": "0.5 s",
+          "cls": "0.021",
+          "tbt": "0 ms",
+          "lighthouse": "13.6.0"
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 100,
+        "bestPractices": 100,
+        "seo": 100
+      }
+    }
+  }
+}

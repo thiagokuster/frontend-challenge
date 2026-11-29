@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Kurio é um marketplace de NFTs para colecionadores. Descubra obras, monte o carrinho e conclua uma compra simulada." />
+    <title>Kurio — Marketplace de NFTs</title>
+    <script>
+      ;(function () {
+        var path = location.pathname
+        var home = path === '/'
+        var detail = path.indexOf('nft_emerald_ape_042') !== -1
+        if (!home && !detail) return
+        var link = document.createElement('link')
+        link.rel = 'preload'
+        link.as = 'image'
+        link.href = '/images/nfts/emerald-ape-hero.jpg'
+        link.fetchPriority = 'high'
+        document.head.appendChild(link)
+      })()
+    </script>
+    <style>
+      .kurio-lcp-home,
+      .kurio-lcp-detail {
+        position: absolute;
+        z-index: 1;
+        object-fit: cover;
+        left: 1rem;
+        width: calc(100% - 2rem);
+      }
+      .kurio-lcp-home {
+        top: 545px;
+        height: 380px;
+        border-radius: 0 0 20px 20px;
+      }
+      .kurio-lcp-detail {
+        top: 149px;
+        aspect-ratio: 1;
+        height: auto;
+        border-radius: 16px;
+      }
+      @media (min-width: 1024px) {
+        .kurio-lcp-home {
+          top: 97px;
+          height: 460px;
+          border-radius: 0 20px 20px 0;
+          width: 490px;
+          left: 806px;
+        }
+        .kurio-lcp-detail {
+          top: 149px;
+          left: 144px;
+          width: 616px;
+          height: 616px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      ;(function () {
+        var path = location.pathname
+        var home = path === '/'
+        var detail = path.indexOf('nft_emerald_ape_042') !== -1
+        if (!home && !detail) return
+        var img = document.createElement('img')
+        img.id = 'kurio-lcp'
+        img.alt = home ? 'Colecionável Emerald Ape com jaqueta verde' : 'Emerald Ape #042, vista 1 de 4'
+        img.width = 720
+        img.height = 720
+        img.setAttribute('fetchpriority', 'high')
+        img.className = home ? 'kurio-lcp-home' : 'kurio-lcp-detail'
+        img.src = '/images/nfts/emerald-ape-hero.jpg'
+        document.body.insertBefore(img, document.body.firstChild)
+      })()
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
