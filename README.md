@@ -80,13 +80,13 @@ As senhas existem só no seed para serem hasheadas com SHA-256. O banco simulado
 | `npm run preview` | Servir o build |
 | `npm run typecheck` | `tsc -b` |
 | `npm run lint` | Oxlint em `src` |
-| `npm run test:e2e` | Playwright em desktop 1440 e mobile 390 |
+| `npm run test:e2e` | Playwright em desktop 1440, mobile 390, tablet 768 e regressão visual |
 | `npm run test:e2e:report` | Abre o relatório HTML |
-| `npm run lighthouse` | Três passagens Lighthouse por página e perfil. Usa o Chrome instalado ou `CHROME_PATH`. A base padrão é `http://127.0.0.1:4173`; `LH_BASE` aponta para outra origem |
+| `npm run lighthouse` | Três passagens Lighthouse por página e perfil. Usa o Chrome instalado ou `CHROME_PATH`. A base padrão é `http://127.0.0.1:4173`; `LH_BASE` aponta para outra origem. O script também procura Chrome no macOS e no Linux e encerra o processo com `taskkill` (Windows) ou `process.kill` (Unix); as medições deste repositório rodaram só no Windows |
 
 ## Testes
 
-Os specs estão em `e2e/`. Cada teste começa isolado, em geral com `?reset=1`. Os projetos cobrem desktop 1440, mobile 390 e um recorte de tablet 768. Há regressão visual de início, detalhe, carrinho e pagamento. O relatório HTML fica em `reports/playwright` e os traces das falhas em `test-results`.
+Os specs estão em `e2e/`. Cada teste começa isolado, em geral com `?reset=1`. Os projetos cobrem desktop 1440, mobile 390 e um recorte de tablet 768. Há regressão visual de início, detalhe, carrinho e pagamento. A suíte completa tem 47 testes: 21 desktop, 21 mobile, 1 tablet e 4 visuais. O relatório HTML fica em `reports/playwright` e os traces das falhas em `test-results`.
 
 O Lighthouse 13.6.0 mediu o preview de produção em `http://127.0.0.1:4173`, com o Chrome do Playwright e a simulação padrão (mobile em Slow 4G e CPU 4×; desktop no preset desktop). Cada página teve três passagens. A mediana é o valor do meio. Relatórios HTML e JSON em `reports/lighthouse/`, resumo em `reports/lighthouse/summary.json`.
 

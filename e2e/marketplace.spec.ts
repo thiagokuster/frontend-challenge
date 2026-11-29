@@ -126,8 +126,10 @@ test('pagamento recusado preserva o carrinho', async ({ page }) => {
 test('perfil rejeita e-mail inválido e carteira inválida', async ({ page }) => {
   await page.goto('/login?redirect=/account/profile&reset=1')
   await login(page)
-  await expect(page.getByLabel('E-mail')).toHaveValue('ana@kurio.test')
-  await page.getByLabel('E-mail').fill('nao-e-email')
+  const email = page.locator('#profile-email')
+  await expect(email).toHaveValue('ana@kurio.test')
+  await email.fill('nao-e-email')
+  await expect(email).toHaveValue('nao-e-email')
   await page.getByRole('button', { name: 'Salvar' }).click()
   await expect(page.getByText('Informe um e-mail válido.')).toBeVisible()
   await page.goto('/account/wallets')
@@ -156,6 +158,20 @@ test('evento de preço com checkout aberto direto deixa a cotação obsoleta', a
   await page.getByRole('link', { name: 'Ir para pagamento' }).click()
   await login(page)
   await expect(page.getByRole('heading', { name: 'Pagamento' })).toBeVisible()
+  await page.addInitScript(() => {
+    const open = XMLHttpRequest.prototype.open
+    XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+      Object.assign(this, {
+        __holdCart: String(method).toUpperCase() === 'GET' && /\/api\/cart\/?$/.test(String(url).split('?')[0]),
+      })
+      return open.call(this, method, url, ...rest)
+    }
+    const send = XMLHttpRequest.prototype.send
+    XMLHttpRequest.prototype.send = function (...args) {
+      if ('__holdCart' in this && this.__holdCart) return
+      return send.apply(this, args)
+    }
+  })
   await page.goto('/checkout')
   await expect(page.getByRole('heading', { name: 'Pagamento' })).toBeVisible()
   await expect(page.getByTestId('quote-summary')).toBeVisible()
