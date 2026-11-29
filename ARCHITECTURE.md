@@ -116,14 +116,14 @@ Na URL oficial, Lighthouse 13.6.0, três passagens, Chrome do Playwright. Relat�
 
 | Página | Performance | Accessibility | Best Practices | SEO |
 | --- | ---: | ---: | ---: | ---: |
-| Home mobile | 99 | 100 | 100 | 100 |
+| Home mobile | 92 | 100 | 100 | 100 |
 | Home desktop | 100 | 100 | 100 | 100 |
-| Detalhe mobile | 99 | 100 | 100 | 100 |
-| Detalhe desktop | 100 | 100 | 100 | 100 |
+| Detalhe mobile | 95 | 100 | 100 | 100 |
+| Detalhe desktop | 99 | 100 | 100 | 100 |
 
-Home mobile: 99, 99 e 99. LCP 1,4 s, 1,7 s e 1,7 s. TBT 110 ms, 100 ms e 90 ms. Detalhe mobile: 99, 96 e 100 (mediana 99). LCP 1,2 s, 2,3 s e 1,7 s. TBT 100 ms, 150 ms e 60 ms. CLS 0,035. Desktop: 100 nas três passagens das duas páginas, LCP 0,5 s, TBT 0 ms. Accessibility, Best Practices e SEO ficaram em 100 em todas as passagens.
+Home mobile: 91, 92 e 94 (mediana 92). LCP 1,7 s, 1,7 s e 2,0 s. TBT 370 ms, 340 ms e 270 ms. Detalhe mobile: 97, 95 e 90 (mediana 95). LCP 1,4 s, 2,0 s e 2,3 s. TBT 200 ms, 230 ms e 370 ms. CLS 0,035. Home desktop: 100 nas três passagens, LCP 0,4–0,5 s, TBT 0–50 ms. Detalhe desktop: 99, 100 e 98 (mediana 99), LCP 0,4–0,5 s, TBT 80–120 ms, CLS 0,021. Accessibility, Best Practices e SEO ficaram em 100 em todas as passagens.
 
-A medição pública anterior ficou em 86 no mobile, com TBT de 460–530 ms. A causa era um único turno de avaliação: `react-dom`, o grafo REST do MSW, o binding Socket.IO e o painel de cenários. O boot agora cede a thread (`scheduler.yield()` ou `setTimeout(0)`) entre essas etapas: o React entra por `import()`, o worker sobe só com handlers HTTP, os handlers de socket entram com `worker.use()`, e o painel de cenários espera o idle. Axios e Sonner saíram do chunk compartilhado. O TBT público caiu para cerca de 100 ms e a mediana de Performance passou de 86 para 99.
+A medição pública anterior a essa re-execução ficou em 99 no mobile, com TBT de cerca de 100 ms. Antes do boot repartido, a mediana era 86, com TBT de 460–530 ms. A causa daquele TBT era um único turno de avaliação: `react-dom`, o grafo REST do MSW, o binding Socket.IO e o painel de cenários. O boot cede a thread (`scheduler.yield()` ou `setTimeout(0)`) entre essas etapas: o React entra por `import()`, o worker sobe só com handlers HTTP, os handlers de socket entram com `worker.use()`, e o painel de cenários espera o idle. Axios e Sonner saíram do chunk compartilhado. Nesta re-medição o TBT mobile voltou a variar (270–370 ms na home) e a mediana caiu de 99 para 92; a meta ≥ 90 segue cumprida.
 
 ## Testes
 

@@ -108,7 +108,9 @@ async function runOnce(name, url, formFactor, index) {
 function killTree(pid) {
   if (!pid) return
   if (process.platform === 'win32') {
-    spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
+    const taskkill = `${process.env.SystemRoot || 'C:\\Windows'}\\System32\\taskkill.exe`
+    const child = spawn(taskkill, ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
+    child.on('error', () => {})
     return
   }
   try {
