@@ -149,6 +149,28 @@ test('evento de preço deixa a cotação obsoleta', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Revisar pedido' })).toBeDisabled()
 })
 
+test('evento de preço com checkout aberto direto deixa a cotação obsoleta', async ({ page }) => {
+  await reset(page)
+  await page.goto('/nfts/nft_golden_beat_207')
+  await buy(page)
+  await page.getByRole('link', { name: 'Ir para pagamento' }).click()
+  await login(page)
+  await expect(page.getByRole('heading', { name: 'Pagamento' })).toBeVisible()
+  await page.goto('/checkout')
+  await expect(page.getByRole('heading', { name: 'Pagamento' })).toBeVisible()
+  await expect(page.getByTestId('quote-summary')).toBeVisible()
+  await expect(page.getByTestId('realtime-status')).toHaveText(/connected/, { timeout: 15_000 })
+  const before = (await page.getByTestId('quote-summary').locator('dd').last().textContent())?.trim()
+  await page.getByRole('button', { name: 'Cenários' }).click()
+  await page.getByRole('button', { name: 'Preço +10%' }).click()
+  await expect(page.getByText('A cotação mudou')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Revisar pedido' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Atualizar cotação' }).click()
+  await expect(page.getByText('A cotação mudou')).toBeHidden()
+  const after = (await page.getByTestId('quote-summary').locator('dd').last().textContent())?.trim()
+  expect(after).not.toBe(before)
+})
+
 test('evento duplicado não regride e evento antigo é ignorado', async ({ page }) => {
   await page.goto('/?reset=1')
   await expect(page.getByTestId('realtime-status')).toHaveText(/connected/, { timeout: 15_000 })

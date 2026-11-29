@@ -88,12 +88,12 @@ export function RealtimeProvider() {
           version: envelope.version,
         })
         realtimeStore.setLastEvent(envelope.id)
-        const carts = queryClient.getQueriesData({ queryKey: ['cart'] })
-        const affectsCart = carts.some(([, data]) => {
-          const cart = data as { items?: Array<{ nftId: string }> } | undefined
-          return cart?.items?.some((item) => item.nftId === nftId)
-        })
-        if (affectsCart) {
+        const inCache = (prefix: 'cart' | 'quote') =>
+          queryClient.getQueriesData({ queryKey: [prefix] }).some(([, data]) => {
+            const items = (data as { items?: Array<{ nftId: string }> } | undefined)?.items
+            return items?.some((item) => item.nftId === nftId) ?? false
+          })
+        if (inCache('cart') || inCache('quote')) {
           quoteFreshness.markStale()
           void queryClient.invalidateQueries({ queryKey: ['cart'] })
           void queryClient.invalidateQueries({ queryKey: ['quote'] })

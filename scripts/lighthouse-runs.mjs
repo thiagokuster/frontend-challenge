@@ -8,12 +8,17 @@ function findChrome() {
   const candidates = [
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/chromium',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   ]
   return candidates.find((candidate) => existsSync(candidate)) ?? null
 }
 
 const chrome = findChrome()
-if (!chrome) throw new Error('Defina CHROME_PATH com o chrome.exe ou instale o Google Chrome.')
+if (!chrome) throw new Error('Defina CHROME_PATH com o executável do Chrome ou instale o Google Chrome.')
 
 const base = (process.env.LH_BASE ?? 'http://127.0.0.1:4173').replace(/\/$/, '')
 let reachable = false
@@ -65,6 +70,7 @@ async function runOnce(name, url, formFactor, index) {
     const child = spawn(bin, ['--yes', ...args], {
       stdio: 'inherit',
       shell: true,
+      detached: process.platform !== 'win32',
       env: { ...process.env, CHROME_PATH: chrome },
     })
     let settled = false
@@ -101,8 +107,19 @@ async function runOnce(name, url, formFactor, index) {
 
 function killTree(pid) {
   if (!pid) return
-  const command = `$root = ${pid}; function Kill-Tree([int]$id) { Get-CimInstance Win32_Process | Where-Object { $_.ParentProcessId -eq $id } | ForEach-Object { Kill-Tree $_.ProcessId }; Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }; Kill-Tree $root`
-  spawn('powershell', ['-NoProfile', '-Command', command], { shell: true, stdio: 'ignore' })
+  if (process.platform === 'win32') {
+    spawn('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
+    return
+  }
+  try {
+    process.kill(-pid, 'SIGTERM')
+  } catch {
+    try {
+      process.kill(pid, 'SIGTERM')
+    } catch {
+      // already gone
+    }
+  }
 }
 
 const only = (process.env.LH_ONLY ?? '').split(',').map((item) => item.trim()).filter(Boolean)
