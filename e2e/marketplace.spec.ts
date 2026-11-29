@@ -59,6 +59,22 @@ test('cadastro em conflito, login, logout e sessão', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible()
 })
 
+test('cadastro com e-mail único entra na conta', async ({ page }) => {
+  const stamp = Date.now().toString(36)
+  await page.goto('/register?redirect=/account/profile&reset=1')
+  await page.getByLabel('Nome').fill('Nova Colecionadora')
+  await page.getByLabel('Usuário').fill(`nova${stamp}`)
+  await page.getByLabel('E-mail').fill(`nova.${stamp}@kurio.test`)
+  await page.getByLabel('Senha', { exact: true }).fill('Kurio@2026')
+  await page.getByLabel('Confirmar senha').fill('Kurio@2026')
+  await page.getByRole('button', { name: 'Cadastrar' }).click()
+  await expect(page).toHaveURL(/\/account\/profile/)
+  await expect(page.getByRole('heading', { name: 'Perfil', exact: true })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Nome', exact: true })).toHaveValue('Nova Colecionadora')
+  await expect(page.locator('#profile-email')).toHaveValue(`nova.${stamp}@kurio.test`)
+  await expect(page.getByRole('link', { name: 'Perfil' })).toBeVisible()
+})
+
 test('favorito exige login e persiste', async ({ page }) => {
   await reset(page)
   await page.getByRole('button', { name: 'Favoritar Emerald Ape #042' }).click()
