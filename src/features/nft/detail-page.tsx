@@ -17,6 +17,16 @@ import { toast } from 'sonner'
 import { LcpSlot } from '@/shared/ui/lcp-image'
 import { MarketLink } from '@/shared/ui/market-link'
 
+function DetailBreadcrumb() {
+  return (
+    <nav aria-label="Trilha" className="text-sm text-secondary">
+      <Link to="/" className="hover:text-foreground">Início</Link>
+      <span aria-hidden="true"> / </span>
+      <MarketLink className="hover:text-foreground">Mercado</MarketLink>
+    </nav>
+  )
+}
+
 export function DetailPage() {
   const { nftId } = useParams({ from: '/nfts/$nftId' })
   const navigate = useNavigate()
@@ -30,7 +40,7 @@ export function DetailPage() {
   if (query.isPending) {
     return (
       <article className="grid gap-8" aria-busy="true">
-        <p className="invisible text-sm">Início / Mercado</p>
+        <DetailBreadcrumb />
         <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
             {nftId === 'nft_emerald_ape_042' ? (
@@ -74,11 +84,7 @@ export function DetailPage() {
 
   return (
     <article className="grid gap-8">
-      <p className="text-sm text-secondary">
-        <Link to="/" className="hover:text-foreground">Início</Link>
-        <span> / </span>
-        <MarketLink className="hover:text-foreground">Mercado</MarketLink>
-      </p>
+      <DetailBreadcrumb />
       <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="grid min-w-0 grid-cols-[72px_1fr] gap-3">
           <div className="grid content-start gap-3">

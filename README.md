@@ -1,6 +1,6 @@
 # Kurio — Marketplace de NFTs
 
-Aplicação do desafio frontend da Jungle Gaming: catálogo, detalhe, favoritos, carrinho, checkout simulado, conta e carteiras. A interface segue o quadro exportado do Figma **Kurio** (`Frontend Challenge.png`). Os seis vetores do arquivo estão em `src/shared/ui/icons.tsx`. Desvios que o enunciado exige (busca, favoritos, selo RARO) estão em `ARCHITECTURE.md`. REST e Socket.IO são simulados no navegador com MSW, inclusive no build de produção.
+Aplicação do desafio frontend da Jungle Gaming: catálogo, detalhe, favoritos, carrinho, checkout simulado, conta e carteiras. A interface segue o quadro exportado do Figma **Kurio**. Os seis vetores desse quadro estão em `src/shared/ui/icons.tsx`. Desvios que o enunciado exige (busca, favoritos, selo RARO) estão em `ARCHITECTURE.md`. REST e Socket.IO são simulados no navegador com MSW, inclusive no build de produção.
 
 ## Stack
 

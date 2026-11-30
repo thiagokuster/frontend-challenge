@@ -5,7 +5,7 @@ async function settle(page: Page) {
 }
 
 async function freeze(page: Page) {
-  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; }' })
+  await page.addStyleTag({ content: '*, *::before, *::after { animation: none !important; transition: none !important; } [data-sonner-toaster] { display: none !important; }' })
   await page.evaluate(async () => {
     await document.fonts.ready
   })
